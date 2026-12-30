@@ -3,7 +3,7 @@ import { ShieldAlert, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export function ProtectedRoute() {
-  const { user, profile, loading, signOut } = useAuth();
+  const { user, profile, loading, profileError, refreshProfile, signOut } = useAuth();
 
   if (loading) {
     return (
@@ -20,6 +20,25 @@ export function ProtectedRoute() {
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (profileError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <div role="alert" className="max-w-lg w-full rounded-lg border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 p-6">
+          <h2 className="text-lg font-semibold">Data akun tidak bisa dibaca</h2>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            Login berhasil, tetapi database menolak atau tidak mengembalikan profil Anda.
+            Pastikan ketiga file di <code className="font-mono">supabase/migrations</code> sudah dijalankan.
+          </p>
+          <p className="mt-3 rounded bg-slate-100 dark:bg-slate-800 p-3 font-mono text-xs break-words">{profileError}</p>
+          <div className="mt-4 flex gap-2">
+            <button type="button" onClick={refreshProfile} className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white cursor-pointer">Coba lagi</button>
+            <button type="button" onClick={signOut} className="rounded-md border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium cursor-pointer">Keluar</button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (profile && !profile.is_active) {

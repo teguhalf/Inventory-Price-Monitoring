@@ -1,17 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Search, X, ArrowUpRight } from 'lucide-react';
+import { Search, X, ArrowUpRight } from 'lucide-react';
 import { useSearch } from '../../context/SearchContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { supabase, isSupabaseConfigured } from '../../services/supabase';
+import { itemSearchFilter } from '../../utils/search';
 import { formatRupiah } from '../../utils/formatters';
 import type { InventoryItem } from '../../types/database';
 
-interface HeaderProps {
-  onOpenMobileMenu: () => void;
-}
-
-export function Header({ onOpenMobileMenu }: HeaderProps) {
+export function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const { inventorySearch, setInventorySearch } = useSearch();
@@ -54,7 +51,7 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
       .from('items')
       .select('id, item_code, item_name, current_price, category')
       .eq('is_active', true)
-      .or(`item_name.ilike.%${q}%,item_code.ilike.%${q}%`)
+      .or(itemSearchFilter(q))
       .order('item_name', { ascending: true })
       .limit(8)
       .then(({ data, error }) => {
@@ -70,33 +67,13 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
     };
   }, [debouncedDashQuery, isDashboard]);
 
-  const getPageTitle = () => {
-    if (isDashboard) return 'Dashboard';
-    if (isInventory) return 'Data Barang';
-    if (location.pathname.startsWith('/inventory/')) return 'Detail Barang';
-    if (location.pathname === '/profile') return 'Profil User';
-    return 'Inventory Price Monitoring';
-  };
+  if (!showSearch) return null;
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md px-4 sm:px-6">
-      <div className="flex items-center gap-3 min-w-0">
-        <button
-          type="button"
-          onClick={onOpenMobileMenu}
-          className="rounded-xl p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden cursor-pointer"
-          aria-label="Buka menu navigasi"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-        <h2 className="truncate text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
-          {getPageTitle()}
-        </h2>
-      </div>
-
+    <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
       {/* Conditional Search: ONLY on Dashboard and Data Barang */}
-      {showSearch && (
-        <div ref={dropdownRef} className="relative w-full max-w-xs sm:max-w-sm">
+        <div ref={dropdownRef} className="relative w-full max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input
             type="text"
@@ -140,7 +117,7 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
 
           {/* Dashboard Search Dropdown */}
           {isDashboard && dashOpen && dashQuery.trim() && (
-            <div className="absolute right-0 mt-2 w-full min-w-[280px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl overflow-hidden z-50">
+            <div className="absolute left-0 mt-2 w-full min-w-[280px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl overflow-hidden z-50">
               {dashLoading ? (
                 <div className="p-4 text-center text-xs text-slate-500 dark:text-slate-400">
                   Mencari barang...
@@ -184,7 +161,7 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
             </div>
           )}
         </div>
-      )}
+      </div>
     </header>
   );
 }

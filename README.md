@@ -6,7 +6,7 @@ Aplikasi web internal perusahaan untuk mencatat, memantau, dan mendokumentasikan
 
 ## Arsitektur & Teknologi
 
-- **Frontend**: React, Vite, TypeScript, Tailwind CSS v4, Lucide React, Recharts, React Router, React Hook Form, Zod, `react-easy-crop`, GSAP + ScrollTrigger, Motion, Lenis.
+- **Frontend**: React, Vite, TypeScript, Tailwind CSS v4, Lucide React, Recharts, React Router, React Hook Form, Zod, `react-easy-crop`.
 - **Backend & Database**: Supabase (PostgreSQL, Supabase Auth, Row Level Security, Storage private bucket `item-images`, Edge Functions Deno).
 - **Notifikasi**: Telegram Bot API & Brevo Transactional Email API melalui pola **Transactional Outbox** (`notification_outbox` + `notification_logs`) dengan `FOR UPDATE SKIP LOCKED` dan exponential backoff retry.
 - **Hosting**: Cloudflare Pages (Frontend) + Supabase Free Tier (Backend/DB/Storage).
@@ -43,6 +43,7 @@ npm run dev
 2. Jalankan file migrasi secara berurutan melalui **SQL Editor** atau Supabase CLI (`supabase db push`):
    - `supabase/migrations/00001_initial_schema.sql`
    - `supabase/migrations/00002_storage.sql`
+   - `supabase/migrations/00003_data_api_grants.sql` (hak akses tabel; tanpa ini semua query ditolak pada project Supabase baru)
 3. Migrasi akan membuat:
    - Tabel `profiles`, `items`, `price_history`, `telegram_subscriptions`, `telegram_link_tokens`, `notification_outbox`, `notification_logs`.
    - Trigger otomatis pembuatan profil saat registrasi (`role = 'user'`), serta proteksi anti-eskalasi role.
@@ -55,7 +56,7 @@ npm run dev
 
 Demi keamanan, registrasi dari frontend selalu menghasilkan role `user`. Untuk mengangkat akun Admin pertama:
 
-1. Daftarkan akun melalui halaman **Daftar Akun** di aplikasi.
+1. Buat akun di **Supabase Dashboard → Authentication → Users → Add user**.
 2. Buka **Supabase Dashboard → SQL Editor** dan jalankan:
 
 ```sql
@@ -72,8 +73,6 @@ Atur secrets berikut melalui Supabase CLI (`supabase secrets set`) atau **Supaba
 
 ```bash
 supabase secrets set \
-  SUPABASE_URL=https://<PROJECT_REF>.supabase.co \
-  SUPABASE_SERVICE_ROLE_KEY=<YOUR_SERVICE_ROLE_KEY> \
   TELEGRAM_BOT_TOKEN=<YOUR_TELEGRAM_BOT_TOKEN> \
   TELEGRAM_BOT_USERNAME=<YOUR_BOT_USERNAME_WITHOUT_AT> \
   TELEGRAM_WEBHOOK_SECRET=<RANDOM_LONG_SECRET_STRING> \

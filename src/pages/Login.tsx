@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { BarChart3, Lock, Mail, AlertTriangle, Loader2 } from 'lucide-react';
+import { Lock, Mail, AlertTriangle, Loader2 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -57,24 +57,19 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-slate-50 dark:bg-slate-950 px-4 py-10 relative">
-      <div className="absolute top-4 right-4">
-        <ThemeToggle />
+    <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
+      <div className="flex flex-col justify-end bg-tag px-6 py-10 text-tag-ink lg:p-14">
+        <h1 className="max-w-md text-4xl font-bold lg:text-7xl">Catatan harga barang inventaris</h1>
+        <p className="mt-4 max-w-md text-base">
+          Setiap perubahan harga tersimpan beserta siapa yang mengubah, kapan, dan alasannya.
+        </p>
       </div>
 
-      <div className="mx-auto w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20">
-            <BarChart3 className="h-6 w-6" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Inventory Price Monitoring
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
-            Sistem pencatatan & pemantauan perubahan harga inventaris perusahaan
-          </p>
+      <div className="relative flex flex-col justify-center px-4 py-16">
+        <div className="absolute top-4 right-4">
+          <ThemeToggle />
         </div>
-
+        <div className="mx-auto w-full max-w-sm">
         {!isSupabaseConfigured && (
           <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-4 text-amber-800 dark:text-amber-300">
             <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
@@ -90,10 +85,10 @@ export function Login() {
           </div>
         )}
 
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+        <div>
           <div className="mb-6">
             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-              Masuk ke Akun
+              Masuk
             </h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Gunakan email dan password yang telah didaftarkan oleh Administrator.
@@ -149,9 +144,10 @@ export function Login() {
               className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 transition-colors cursor-pointer"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Masuk ke Sistem
+              Masuk
             </button>
           </form>
+        </div>
         </div>
       </div>
     </div>

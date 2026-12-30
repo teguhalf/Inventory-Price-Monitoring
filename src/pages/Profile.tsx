@@ -24,7 +24,6 @@ import {
 } from '../services/notificationService';
 import type { TelegramSubscription } from '../types/database';
 import { formatDateID, getInitials } from '../utils/formatters';
-import { AnimatedTitle } from '../components/common/AnimatedTitle';
 
 const profileSchema = z.object({
   full_name: z.string().trim().min(2, 'Nama lengkap minimal 2 karakter').max(100, 'Maksimal 100 karakter'),
@@ -156,10 +155,7 @@ export function Profile() {
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <AnimatedTitle
-          text="Profil User & Notifikasi"
-          className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
-        />
+        <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100">Profil User & Notifikasi</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Kelola informasi akun Anda dan hubungkan Telegram untuk menerima notifikasi perubahan harga.
         </p>

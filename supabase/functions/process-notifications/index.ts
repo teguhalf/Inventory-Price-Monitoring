@@ -71,6 +71,24 @@ Deno.serve(async (req) => {
 
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
 
+    // Hanya cron (service role) atau user aktif yang boleh memicu pengiriman
+    const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+    let allowed = token !== '' && token === serviceRoleKey;
+    if (!allowed && token) {
+      const { data: { user } } = await supabaseAdmin.auth.getUser(token);
+      if (user) {
+        const { data: profile } = await supabaseAdmin
+          .from('profiles').select('is_active').eq('id', user.id).maybeSingle();
+        allowed = Boolean(profile?.is_active);
+      }
+    }
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     // Atomically claim due outbox rows using FOR UPDATE SKIP LOCKED
     const { data: rows, error: claimError } = await supabaseAdmin.rpc(
       'claim_notification_outbox',
