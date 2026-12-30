@@ -153,16 +153,16 @@ export function ItemDetail() {
                     {item.is_active ? 'Aktif' : 'Nonaktif'}
                   </span>
                 </div>
-                <h1 className="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">
+                <h1 className="mt-2 text-4xl font-bold text-slate-900 dark:text-slate-100">
                   {item.item_name}
                 </h1>
               </div>
 
               <div className="text-left md:text-right">
-                <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   Harga Terkini
                 </p>
-                <p className="mt-0.5 text-2xl sm:text-3xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
+                <p className="mt-1 inline-block rounded-sm bg-tag px-3 py-1 font-display text-4xl font-bold tabular-nums text-tag-ink">
                   {formatRupiah(item.current_price)}
                 </p>
               </div>
@@ -210,8 +210,8 @@ export function ItemDetail() {
               <AreaChart data={chartData} margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
                 <defs>
                   <linearGradient id="itemPriceGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.28} />
-                    <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#247983" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#247983" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -237,9 +237,9 @@ export function ItemDetail() {
                   formatter={(value) => [formatRupiah(Number(value)), 'Harga']}
                 />
                 <Area
-                  type="monotone"
+                  type="stepAfter"
                   dataKey="price"
-                  stroke="#4f46e5"
+                  stroke="#247983"
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#itemPriceGrad)"

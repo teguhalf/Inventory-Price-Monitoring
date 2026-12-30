@@ -184,7 +184,14 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
             'Histori harga dicatat dan antrean notifikasi Telegram & Email telah dibuat.'
           );
           // Trigger immediate processing (non-blocking for UX)
-          triggerProcessNotifications();
+          triggerProcessNotifications().then((res) => {
+            if (!res || res.failed) {
+              toast.error(
+                'Notifikasi belum terkirim',
+                'Harga tersimpan. Periksa log Edge Function process-notifications.'
+              );
+            }
+          });
         } else {
           toast.success('Data barang diperbarui', 'Informasi barang berhasil disimpan.');
         }

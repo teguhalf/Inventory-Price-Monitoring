@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { Plus, Pencil, Trash2, Eye, PackageX, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSearch } from '../context/SearchContext';
@@ -9,7 +8,6 @@ import { useDebounce } from '../hooks/useDebounce';
 import { fetchActiveItems, softDeleteItem } from '../services/inventoryService';
 import type { InventoryItem } from '../types/database';
 import { formatRupiah, formatShortDateID } from '../utils/formatters';
-import { AnimatedTitle } from '../components/common/AnimatedTitle';
 import { ItemThumbnail } from '../components/inventory/ItemThumbnail';
 import { ItemFormModal } from '../components/inventory/ItemFormModal';
 import { DeleteConfirmModal } from '../components/inventory/DeleteConfirmModal';
@@ -65,10 +63,7 @@ export function Inventory() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <AnimatedTitle
-            text="Data Barang Inventaris"
-            className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
-          />
+          <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100">Data Barang Inventaris</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Daftar barang aktif perusahaan beserta harga terkini yang tercatat.
           </p>
@@ -148,7 +143,7 @@ export function Inventory() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 text-xs font-semibold text-slate-500 dark:text-slate-400">
                     <th className="py-3.5 px-4">Foto</th>
                     <th className="py-3.5 px-4">Kode Barang</th>
                     <th className="py-3.5 px-4">Nama Barang</th>
@@ -157,7 +152,7 @@ export function Inventory() {
                     <th className="py-3.5 px-4">Satuan</th>
                     <th className="py-3.5 px-4 text-right">Harga Terkini</th>
                     <th className="py-3.5 px-4">Diperbarui</th>
-                    <th className="py-3.5 px-4 text-right">Action</th>
+                    <th className="py-3.5 px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
@@ -239,9 +234,8 @@ export function Inventory() {
           {/* Mobile Card Layout */}
           <div className="grid grid-cols-1 gap-3 md:hidden">
             {items.map((item) => (
-              <motion.div
+              <div
                 key={item.id}
-                whileHover={{ y: -2 }}
                 className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs space-y-3"
               >
                 <div className="flex items-start gap-3">
@@ -314,7 +308,7 @@ export function Inventory() {
                     )}
                   </div>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </>

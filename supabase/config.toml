@@ -1,0 +1,12 @@
+# Setiap function memeriksa otorisasinya sendiri di dalam kode.
+[functions.create-telegram-link-token]
+verify_jwt = false
+
+[functions.telegram-webhook]
+verify_jwt = false
+
+[functions.send-email]
+verify_jwt = false
+
+[functions.process-notifications]
+verify_jwt = false

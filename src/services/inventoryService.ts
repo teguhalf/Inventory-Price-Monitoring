@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { itemSearchFilter } from '../utils/search';
 import type { InventoryItem } from '../types/database';
 
 const BUCKET = 'item-images';
@@ -77,7 +78,7 @@ export async function fetchActiveItems(searchQuery = ''): Promise<InventoryItem[
 
   const trimmed = searchQuery.trim();
   if (trimmed) {
-    query = query.or(`item_name.ilike.%${trimmed}%,item_code.ilike.%${trimmed}%`);
+    query = query.or(itemSearchFilter(trimmed));
   }
 
   const { data, error } = await query;

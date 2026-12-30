@@ -9,6 +9,7 @@ interface AuthContextValue {
   profile: Profile | null;
   isAdmin: boolean;
   loading: boolean;
+  profileError: string | null;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -19,70 +20,55 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [sessionLoading, setSessionLoading] = useState(true);
 
-  const fetchProfile = useCallback(async (userId: string) => {
-    if (!isSupabaseConfigured) return null;
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [profileFor, setProfileFor] = useState<string | null>(null);
+  const userId = user?.id ?? null;
+
+  const refreshProfile = useCallback(async () => {
+    if (!userId) return;
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
       .maybeSingle();
 
-    if (error) {
-      console.error('Error fetching profile:', error.message);
-      return null;
-    }
-    return data as Profile | null;
-  }, []);
-
-  const refreshProfile = useCallback(async () => {
-    if (!user) return;
-    const p = await fetchProfile(user.id);
-    setProfile(p);
-  }, [user, fetchProfile]);
+    setProfile((data as Profile | null) ?? null);
+    setProfileError(
+      error
+        ? error.message
+        : data
+          ? null
+          : 'Baris profil untuk akun ini belum ada di tabel profiles.'
+    );
+    setProfileFor(userId);
+  }, [userId]);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
-      setLoading(false);
+      setSessionLoading(false);
       return;
     }
-
-    let mounted = true;
-
-    supabase.auth.getSession().then(async ({ data: { session: initialSession } }) => {
-      if (!mounted) return;
-      setSession(initialSession);
-      setUser(initialSession?.user ?? null);
-
-      if (initialSession?.user) {
-        const p = await fetchProfile(initialSession.user.id);
-        if (mounted) setProfile(p);
-      }
-      if (mounted) setLoading(false);
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
-      if (!mounted) return;
+    // Callback ini sengaja sinkron: jangan memanggil Supabase dari dalamnya.
+    const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
       setUser(newSession?.user ?? null);
-
-      if (newSession?.user) {
-        const p = await fetchProfile(newSession.user.id);
-        if (mounted) setProfile(p);
-      } else {
+      if (!newSession) {
         setProfile(null);
+        setProfileError(null);
+        setProfileFor(null);
       }
-      setLoading(false);
+      setSessionLoading(false);
     });
+    return () => data.subscription.unsubscribe();
+  }, []);
 
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, [fetchProfile]);
+  useEffect(() => {
+    refreshProfile();
+  }, [refreshProfile]);
+
+  const loading = sessionLoading || (userId !== null && profileFor !== userId);
 
   const signOut = useCallback(async () => {
     if (isSupabaseConfigured) {
@@ -103,6 +89,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         profile,
         isAdmin,
         loading,
+        profileError,
         refreshProfile,
         signOut,
       }}

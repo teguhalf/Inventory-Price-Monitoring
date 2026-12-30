@@ -1,12 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
 import {
-  Package,
-  Activity,
-  TrendingUp,
-  TrendingDown,
-  Percent,
   Calendar,
   AlertCircle,
   RefreshCw,
@@ -34,7 +28,6 @@ import {
   formatRupiah,
   formatShortDateID,
 } from '../utils/formatters';
-import { AnimatedTitle } from '../components/common/AnimatedTitle';
 
 type PeriodPreset = '7d' | '30d' | '3m' | '6m' | '12m' | 'custom';
 
@@ -159,8 +152,8 @@ export function Dashboard() {
       .reverse();
 
     const comparisonData = [
-      { name: 'Kenaikan', total: increases, color: '#e11d48' },
-      { name: 'Penurunan', total: decreases, color: '#10b981' },
+      { name: 'Kenaikan', total: increases, color: '#be123c' },
+      { name: 'Penurunan', total: decreases, color: '#047857' },
     ];
 
     const categoryData = Array.from(categoryMap.entries())
@@ -194,12 +187,9 @@ export function Dashboard() {
       {/* Header + Period Filter */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <AnimatedTitle
-            text="Dashboard Monitoring Harga"
-            className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
-          />
+          <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100">Pergerakan harga</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Ringkasan pergerakan harga barang inventaris berdasarkan data aktual database.
+            Barang apa yang harganya berubah, seberapa besar, dan oleh siapa.
           </p>
         </div>
 
@@ -281,93 +271,21 @@ export function Dashboard() {
       {/* Actual Dashboard Content */}
       {!loading && !error && (
         <>
-          {/* 5 KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <motion.div
-              whileHover={{ y: -2 }}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Total Barang Aktif
-                </span>
-                <div className="rounded-lg bg-indigo-50 dark:bg-indigo-950/60 p-2 text-indigo-600 dark:text-indigo-400">
-                  <Package className="h-4 w-4" />
-                </div>
+          {/* Ringkasan */}
+          <dl className="grid grid-cols-2 lg:grid-cols-5 gap-px overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-200 dark:bg-slate-800">
+            {[
+              { label: 'Barang aktif', value: activeItemsCount, tone: '' },
+              { label: 'Perubahan bulan ini', value: monthlyChangesCount, tone: '' },
+              { label: 'Harga naik', value: metrics.increases, tone: 'text-rose-700 dark:text-rose-400' },
+              { label: 'Harga turun', value: metrics.decreases, tone: 'text-emerald-700 dark:text-emerald-400' },
+              { label: 'Rata-rata perubahan', value: avgPctFormatted, tone: '' },
+            ].map((m) => (
+              <div key={m.label} className="bg-white dark:bg-slate-900 px-5 py-4 last:col-span-2 lg:last:col-span-1">
+                <dt className="text-sm text-slate-600 dark:text-slate-400">{m.label}</dt>
+                <dd className={`mt-1 font-display text-4xl font-bold tabular-nums ${m.tone}`}>{m.value}</dd>
               </div>
-              <p className="mt-3 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                {activeItemsCount}
-              </p>
-            </motion.div>
-
-            <motion.div
-              whileHover={{ y: -2 }}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Perubahan Bulan Ini
-                </span>
-                <div className="rounded-lg bg-blue-50 dark:bg-blue-950/60 p-2 text-blue-600 dark:text-blue-400">
-                  <Activity className="h-4 w-4" />
-                </div>
-              </div>
-              <p className="mt-3 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                {monthlyChangesCount}
-              </p>
-            </motion.div>
-
-            <motion.div
-              whileHover={{ y: -2 }}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Total Kenaikan Harga
-                </span>
-                <div className="rounded-lg bg-rose-50 dark:bg-rose-950/60 p-2 text-rose-600 dark:text-rose-400">
-                  <TrendingUp className="h-4 w-4" />
-                </div>
-              </div>
-              <p className="mt-3 text-2xl font-bold tabular-nums text-rose-600 dark:text-rose-400">
-                {metrics.increases}
-              </p>
-            </motion.div>
-
-            <motion.div
-              whileHover={{ y: -2 }}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Total Penurunan Harga
-                </span>
-                <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/60 p-2 text-emerald-600 dark:text-emerald-400">
-                  <TrendingDown className="h-4 w-4" />
-                </div>
-              </div>
-              <p className="mt-3 text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
-                {metrics.decreases}
-              </p>
-            </motion.div>
-
-            <motion.div
-              whileHover={{ y: -2 }}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Rata-rata Perubahan
-                </span>
-                <div className="rounded-lg bg-amber-50 dark:bg-amber-950/60 p-2 text-amber-600 dark:text-amber-400">
-                  <Percent className="h-4 w-4" />
-                </div>
-              </div>
-              <p className="mt-3 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                {avgPctFormatted}
-              </p>
-            </motion.div>
-          </div>
+            ))}
+          </dl>
 
           {/* Empty state for selected period */}
           {history.length === 0 ? (
@@ -382,144 +300,17 @@ export function Dashboard() {
             </div>
           ) : (
             <>
-              {/* Charts Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* 1. Price Change Trend */}
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4">
-                    Price Change Trend
-                  </h3>
-                  <div className="h-64 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={metrics.trendData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
-                        <XAxis
-                          dataKey="date"
-                          tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <YAxis
-                          allowDecimals={false}
-                          tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: isDark ? '#0f172a' : '#ffffff',
-                            borderColor: isDark ? '#1e293b' : '#e2e8f0',
-                            borderRadius: '12px',
-                            fontSize: '12px',
-                          }}
-                          formatter={(v) => [v, 'Jumlah Perubahan']}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="count"
-                          stroke="#4f46e5"
-                          strokeWidth={2.5}
-                          fill="url(#trendGrad)"
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-
-                {/* 2. Price Increase vs Decrease */}
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4">
-                    Price Increase vs Decrease
-                  </h3>
-                  <div className="h-64 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={metrics.comparisonData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
-                        <XAxis
-                          dataKey="name"
-                          tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#64748b' }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <YAxis
-                          allowDecimals={false}
-                          tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: isDark ? '#0f172a' : '#ffffff',
-                            borderColor: isDark ? '#1e293b' : '#e2e8f0',
-                            borderRadius: '12px',
-                            fontSize: '12px',
-                          }}
-                          formatter={(v) => [v, 'Kejadian']}
-                        />
-                        <Bar dataKey="total" radius={[10, 10, 0, 0]} maxBarSize={72}>
-                          {metrics.comparisonData.map((entry) => (
-                            <Cell key={entry.name} fill={entry.color} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-              </div>
-
-              {/* 3. Price Change by Category */}
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4">
-                  Price Change by Category
-                </h3>
-                <div className="h-64 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={metrics.categoryData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
-                      <XAxis
-                        dataKey="category"
-                        tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#64748b' }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        allowDecimals={false}
-                        tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: isDark ? '#0f172a' : '#ffffff',
-                          borderColor: isDark ? '#1e293b' : '#e2e8f0',
-                          borderRadius: '12px',
-                          fontSize: '12px',
-                        }}
-                        formatter={(v) => [v, 'Perubahan Harga']}
-                      />
-                      <Bar dataKey="count" fill="#6366f1" radius={[8, 8, 0, 0]} maxBarSize={56} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* 4. Recent Price Changes Table */}
+              {/* Tabel perubahan terbaru */}
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
                 <div className="border-b border-slate-200 dark:border-slate-800 px-6 py-4">
                   <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                    Recent Price Changes
+                    Perubahan harga terbaru
                   </h3>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 text-xs font-semibold text-slate-500 dark:text-slate-400">
                         <th className="py-3 px-4">Nama Barang</th>
                         <th className="py-3 px-4 text-right">Harga Lama</th>
                         <th className="py-3 px-4 text-right">Harga Baru</th>
@@ -577,6 +368,133 @@ export function Dashboard() {
                       })}
                     </tbody>
                   </table>
+                </div>
+              </div>
+
+              {/* Charts Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* 1. Jumlah perubahan per hari */}
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4">
+                    Jumlah perubahan per hari
+                  </h3>
+                  <div className="h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={metrics.trendData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#247983" stopOpacity={0.3} />
+                            <stop offset="95%" stopColor="#247983" stopOpacity={0} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
+                        <XAxis
+                          dataKey="date"
+                          tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: isDark ? '#0f172a' : '#ffffff',
+                            borderColor: isDark ? '#1e293b' : '#e2e8f0',
+                            borderRadius: '12px',
+                            fontSize: '12px',
+                          }}
+                          formatter={(v) => [v, 'Jumlah Perubahan']}
+                        />
+                        <Area
+                          type="linear"
+                          dataKey="count"
+                          stroke="#247983"
+                          strokeWidth={2.5}
+                          fill="url(#trendGrad)"
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                {/* 2. Naik dan turun */}
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4">
+                    Naik dan turun
+                  </h3>
+                  <div className="h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={metrics.comparisonData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
+                        <XAxis
+                          dataKey="name"
+                          tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#64748b' }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: isDark ? '#0f172a' : '#ffffff',
+                            borderColor: isDark ? '#1e293b' : '#e2e8f0',
+                            borderRadius: '12px',
+                            fontSize: '12px',
+                          }}
+                          formatter={(v) => [v, 'Kejadian']}
+                        />
+                        <Bar dataKey="total" radius={[2, 2, 0, 0]} maxBarSize={72}>
+                          {metrics.comparisonData.map((entry) => (
+                            <Cell key={entry.name} fill={entry.color} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Perubahan per kategori */}
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4">
+                  Perubahan per kategori
+                </h3>
+                <div className="h-64 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={metrics.categoryData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
+                      <XAxis
+                        dataKey="category"
+                        tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#64748b' }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        allowDecimals={false}
+                        tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: isDark ? '#0f172a' : '#ffffff',
+                          borderColor: isDark ? '#1e293b' : '#e2e8f0',
+                          borderRadius: '12px',
+                          fontSize: '12px',
+                        }}
+                        formatter={(v) => [v, 'Perubahan Harga']}
+                      />
+                      <Bar dataKey="count" fill="#247983" radius={[2, 2, 0, 0]} maxBarSize={56} />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               </div>
             </>
