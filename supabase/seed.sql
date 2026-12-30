@@ -1,0 +1,33 @@
+-- =============================================================================
+-- Admin Bootstrap & Optional Free-Tier Cron Setup
+-- =============================================================================
+-- 1. ADMIN BOOTSTRAP:
+--    After registering the first user via the app's Sign Up page (or Supabase Auth),
+--    run the following SQL in the Supabase Dashboard -> SQL Editor:
+--
+--    UPDATE public.profiles
+--    SET role = 'admin', is_active = TRUE
+--    WHERE email = 'admin@perusahaan.com';
+--
+-- 2. OPTIONAL FREE-TIER CRON (pg_cron + pg_net + Vault):
+--    If your Supabase project supports pg_cron and pg_net on the Free plan,
+--    store your project URL and service_role key in Vault, then schedule
+--    process-notifications every minute:
+--
+--    SELECT vault.create_secret('https://<PROJECT_REF>.supabase.co', 'project_url');
+--    SELECT vault.create_secret('<YOUR_SERVICE_ROLE_KEY>', 'service_role_key');
+--
+--    SELECT cron.schedule(
+--      'process-notifications-every-minute',
+--      '* * * * *',
+--      $$
+--      SELECT net.http_post(
+--        url := (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'project_url') || '/functions/v1/process-notifications',
+--        headers := jsonb_build_object(
+--          'Content-Type', 'application/json',
+--          'Authorization', 'Bearer ' || (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'service_role_key')
+--        ),
+--        body := '{}'::jsonb
+--      ) AS request_id;
+--      $$
+--    );
