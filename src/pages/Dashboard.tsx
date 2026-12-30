@@ -271,8 +271,8 @@ export function Dashboard() {
       {/* Actual Dashboard Content */}
       {!loading && !error && (
         <>
-          {/* Ringkasan */}
-          <dl className="grid grid-cols-2 lg:grid-cols-5 gap-px overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-200 dark:bg-slate-800">
+          {/* Ringkasan KPI Cards */}
+          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {[
               { label: 'Barang aktif', value: activeItemsCount, tone: '' },
               { label: 'Perubahan bulan ini', value: monthlyChangesCount, tone: '' },
@@ -280,9 +280,12 @@ export function Dashboard() {
               { label: 'Harga turun', value: metrics.decreases, tone: 'text-emerald-700 dark:text-emerald-400' },
               { label: 'Rata-rata perubahan', value: avgPctFormatted, tone: '' },
             ].map((m) => (
-              <div key={m.label} className="bg-white dark:bg-slate-900 px-5 py-4 last:col-span-2 lg:last:col-span-1">
-                <dt className="text-sm text-slate-600 dark:text-slate-400">{m.label}</dt>
-                <dd className={`mt-1 font-display text-4xl font-bold tabular-nums ${m.tone}`}>{m.value}</dd>
+              <div
+                key={m.label}
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4 shadow-xs sm:last:col-span-2 lg:last:col-span-1"
+              >
+                <dt className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">{m.label}</dt>
+                <dd className={`mt-1.5 font-display text-3xl sm:text-4xl font-bold tabular-nums ${m.tone}`}>{m.value}</dd>
               </div>
             ))}
           </dl>

@@ -1,16 +1,34 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Eye, PackageX, AlertCircle, RefreshCw } from 'lucide-react';
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  Eye,
+  PackageX,
+  AlertCircle,
+  RefreshCw,
+  RotateCcw,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSearch } from '../context/SearchContext';
 import { useToast } from '../context/ToastContext';
 import { useDebounce } from '../hooks/useDebounce';
-import { fetchActiveItems, softDeleteItem } from '../services/inventoryService';
+import {
+  fetchItems,
+  hardDeleteItem,
+  reactivateItem,
+  softDeleteItem,
+} from '../services/inventoryService';
 import type { InventoryItem } from '../types/database';
 import { formatRupiah, formatShortDateID } from '../utils/formatters';
 import { ItemThumbnail } from '../components/inventory/ItemThumbnail';
 import { ItemFormModal } from '../components/inventory/ItemFormModal';
 import { DeleteConfirmModal } from '../components/inventory/DeleteConfirmModal';
+import { ReactivateConfirmModal } from '../components/inventory/ReactivateConfirmModal';
+import { HardDeleteConfirmModal } from '../components/inventory/HardDeleteConfirmModal';
+
+type StatusFilter = 'active' | 'inactive';
 
 export function Inventory() {
   const { isAdmin } = useAuth();
@@ -18,6 +36,7 @@ export function Inventory() {
   const debouncedSearch = useDebounce(inventorySearch, 350);
   const toast = useToast();
 
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('active');
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,19 +45,23 @@ export function Inventory() {
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const [deletingItem, setDeletingItem] = useState<InventoryItem | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [reactivatingItem, setReactivatingItem] = useState<InventoryItem | null>(null);
+  const [reactivating, setReactivating] = useState(false);
+  const [hardDeletingItem, setHardDeletingItem] = useState<InventoryItem | null>(null);
+  const [hardDeleting, setHardDeleting] = useState(false);
 
   const loadItems = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchActiveItems(debouncedSearch);
+      const data = await fetchItems(statusFilter, debouncedSearch);
       setItems(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat data barang.');
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch]);
+  }, [statusFilter, debouncedSearch]);
 
   useEffect(() => {
     loadItems();
@@ -49,7 +72,7 @@ export function Inventory() {
     setDeleting(true);
     try {
       await softDeleteItem(deletingItem.id);
-      toast.success('Barang dinonaktifkan', `${deletingItem.item_name} telah dihapus dari daftar aktif.`);
+      toast.success('Barang dinonaktifkan', `${deletingItem.item_name} telah dipindahkan ke daftar nonaktif.`);
       setDeletingItem(null);
       loadItems();
     } catch (err) {
@@ -59,29 +82,94 @@ export function Inventory() {
     }
   };
 
+  const handleConfirmReactivate = async () => {
+    if (!reactivatingItem) return;
+    setReactivating(true);
+    try {
+      await reactivateItem(reactivatingItem.id);
+      toast.success('Barang diaktifkan kembali', `${reactivatingItem.item_name} kini aktif kembali.`);
+      setReactivatingItem(null);
+      loadItems();
+    } catch (err) {
+      toast.error('Gagal mengaktifkan barang', err instanceof Error ? err.message : 'Terjadi kesalahan.');
+    } finally {
+      setReactivating(false);
+    }
+  };
+
+  const handleConfirmHardDelete = async () => {
+    if (!hardDeletingItem) return;
+    setHardDeleting(true);
+    try {
+      await hardDeleteItem(hardDeletingItem.id);
+      toast.success(
+        'Barang dihapus permanen',
+        `${hardDeletingItem.item_name} dan seluruh histori perubahan harganya telah dihapus.`
+      );
+      setHardDeletingItem(null);
+      loadItems();
+    } catch (err) {
+      toast.error('Gagal menghapus permanen', err instanceof Error ? err.message : 'Terjadi kesalahan.');
+    } finally {
+      setHardDeleting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100">Data Barang Inventaris</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
+            Data Barang Inventaris
+          </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Daftar barang aktif perusahaan beserta harga terkini yang tercatat.
+            {statusFilter === 'active'
+              ? 'Daftar barang aktif perusahaan beserta harga terkini yang tercatat.'
+              : 'Daftar barang nonaktif. Admin dapat mengaktifkan kembali atau menghapus permanen.'}
           </p>
         </div>
 
-        {isAdmin && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditingItem(null);
-              setFormOpen(true);
-            }}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors cursor-pointer shrink-0"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Barang
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Status Filter: Aktif / Nonaktif (Default: Aktif) */}
+          <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 gap-1">
+            <button
+              type="button"
+              onClick={() => setStatusFilter('active')}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                statusFilter === 'active'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              Barang Aktif
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter('inactive')}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                statusFilter === 'inactive'
+                  ? 'bg-slate-800 dark:bg-slate-700 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              Barang Nonaktif
+            </button>
+          </div>
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingItem(null);
+                setFormOpen(true);
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors cursor-pointer shrink-0"
+            >
+              <Plus className="h-4 w-4" />
+              Tambah Barang
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Loading Skeleton */}
@@ -124,14 +212,20 @@ export function Inventory() {
         <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-12 text-center">
           <PackageX className="mx-auto h-12 w-12 text-slate-400" />
           <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
-            {debouncedSearch ? 'Barang tidak ditemukan' : 'Belum ada data barang'}
+            {debouncedSearch
+              ? 'Barang tidak ditemukan'
+              : statusFilter === 'active'
+                ? 'Belum ada data barang aktif'
+                : 'Tidak ada barang nonaktif'}
           </h3>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {debouncedSearch
-              ? `Tidak ada barang aktif yang cocok dengan "${debouncedSearch}".`
-              : isAdmin
-                ? 'Mulai dengan menambahkan barang inventaris pertama Anda.'
-                : 'Belum ada barang inventaris yang tercatat di sistem.'}
+              ? `Tidak ada barang ${statusFilter === 'active' ? 'aktif' : 'nonaktif'} yang cocok dengan "${debouncedSearch}".`
+              : statusFilter === 'active'
+                ? isAdmin
+                  ? 'Mulai dengan menambahkan barang inventaris pertama Anda.'
+                  : 'Belum ada barang inventaris yang tercatat di sistem.'
+                : 'Barang yang dinonaktifkan akan muncul di sini.'}
           </p>
         </div>
       )}
@@ -191,7 +285,7 @@ export function Inventory() {
                         {formatShortDateID(item.updated_at)}
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1">
+                        <div className="inline-flex items-center gap-1.5">
                           <Link
                             to={`/inventory/${item.id}`}
                             title="Lihat Detail & Histori"
@@ -199,7 +293,7 @@ export function Inventory() {
                           >
                             <Eye className="h-4 w-4" />
                           </Link>
-                          {isAdmin && (
+                          {isAdmin && statusFilter === 'active' && (
                             <>
                               <button
                                 type="button"
@@ -219,6 +313,28 @@ export function Inventory() {
                                 className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 transition-colors cursor-pointer"
                               >
                                 <Trash2 className="h-4 w-4" />
+                              </button>
+                            </>
+                          )}
+                          {isAdmin && statusFilter === 'inactive' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setReactivatingItem(item)}
+                                title="Aktifkan Kembali"
+                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 transition-colors cursor-pointer"
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                Aktifkan
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setHardDeletingItem(item)}
+                                title="Hapus Permanen"
+                                className="inline-flex items-center gap-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/80 transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                Hapus Permanen
                               </button>
                             </>
                           )}
@@ -271,11 +387,11 @@ export function Inventory() {
                   </p>
                 )}
 
-                <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-3">
                   <span className="text-[11px] text-slate-400">
                     Update: {formatShortDateID(item.updated_at)}
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Link
                       to={`/inventory/${item.id}`}
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300"
@@ -283,7 +399,7 @@ export function Inventory() {
                       <Eye className="h-3.5 w-3.5" />
                       Detail
                     </Link>
-                    {isAdmin && (
+                    {isAdmin && statusFilter === 'active' && (
                       <>
                         <button
                           type="button"
@@ -300,9 +416,29 @@ export function Inventory() {
                           type="button"
                           onClick={() => setDeletingItem(item)}
                           className="rounded-lg border border-rose-200 dark:border-rose-900 p-1.5 text-rose-600 dark:text-rose-400 cursor-pointer"
-                          aria-label="Hapus barang"
+                          aria-label="Nonaktifkan barang"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </>
+                    )}
+                    {isAdmin && statusFilter === 'inactive' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setReactivatingItem(item)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/70 dark:bg-emerald-950/40 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 cursor-pointer"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          Aktifkan
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setHardDeletingItem(item)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50/70 dark:bg-rose-950/40 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Hapus
                         </button>
                       </>
                     )}
@@ -326,6 +462,20 @@ export function Inventory() {
         deleting={deleting}
         onCancel={() => setDeletingItem(null)}
         onConfirm={handleConfirmDelete}
+      />
+
+      <ReactivateConfirmModal
+        item={reactivatingItem}
+        processing={reactivating}
+        onCancel={() => setReactivatingItem(null)}
+        onConfirm={handleConfirmReactivate}
+      />
+
+      <HardDeleteConfirmModal
+        item={hardDeletingItem}
+        deleting={hardDeleting}
+        onCancel={() => setHardDeletingItem(null)}
+        onConfirm={handleConfirmHardDelete}
       />
     </div>
   );

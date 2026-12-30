@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { X, Upload, Image as ImageIcon, Loader2, Trash2 } from 'lucide-react';
+import { X, Upload, Image as ImageIcon, Loader2, Trash2, Camera, RefreshCw } from 'lucide-react';
 import type { InventoryItem } from '../../types/database';
 import {
   createItem,
   deleteItemImage,
+  generateUniqueItemCode,
   getSignedItemImageUrl,
   updateItemWithPriceChange,
   uploadItemImage,
@@ -16,6 +17,7 @@ import { triggerProcessNotifications } from '../../services/notificationService'
 import { useToast } from '../../context/ToastContext';
 import { formatRupiah } from '../../utils/formatters';
 import { ImageCropModal } from './ImageCropModal';
+import { CameraCaptureModal } from './CameraCaptureModal';
 
 const itemSchema = z.object({
   item_code: z.string().trim().min(1, 'Kode barang wajib diisi').max(50, 'Maksimal 50 karakter'),
@@ -43,6 +45,8 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
   const isEdit = Boolean(editingItem);
 
   const [submitting, setSubmitting] = useState(false);
+  const [generatingCode, setGeneratingCode] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [rawImageSrc, setRawImageSrc] = useState<string | null>(null);
   const [croppedBlob, setCroppedBlob] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -53,6 +57,7 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
     handleSubmit,
     watch,
     reset,
+    setValue,
     setError,
     formState: { errors },
   } = useForm<ItemFormValues>({
@@ -71,11 +76,22 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
   const watchedPrice = watch('current_price');
   const priceChanged = isEdit && editingItem ? Number(watchedPrice) !== Number(editingItem.current_price) : false;
 
+  const handleGenerateCode = async () => {
+    setGeneratingCode(true);
+    try {
+      const code = await generateUniqueItemCode();
+      setValue('item_code', code, { shouldValidate: true });
+    } finally {
+      setGeneratingCode(false);
+    }
+  };
+
   useEffect(() => {
     if (!open) return;
 
     setCroppedBlob(null);
     setRawImageSrc(null);
+    setCameraOpen(false);
     setRemoveExistingPhoto(false);
 
     if (editingItem) {
@@ -107,8 +123,14 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
         change_note: '',
       });
       setPreviewUrl(null);
+      setGeneratingCode(true);
+      generateUniqueItemCode()
+        .then((code) => {
+          setValue('item_code', code, { shouldValidate: true });
+        })
+        .finally(() => setGeneratingCode(false));
     }
-  }, [open, editingItem, reset]);
+  }, [open, editingItem, reset, setValue]);
 
   if (!open) return null;
 
@@ -285,6 +307,14 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
                       className="hidden"
                     />
                   </label>
+                  <button
+                    type="button"
+                    onClick={() => setCameraOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 cursor-pointer transition-colors"
+                  >
+                    <Camera className="h-3.5 w-3.5" />
+                    Ambil Foto
+                  </button>
                   {previewUrl && (
                     <button
                       type="button"
@@ -308,12 +338,26 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Kode Barang <span className="text-rose-500">*</span>
                 </label>
-                <input
-                  type="text"
-                  placeholder="INV-001"
-                  {...register('item_code')}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                />
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="ABC12345"
+                    {...register('item_code')}
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono uppercase text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  />
+                  {!isEdit && (
+                    <button
+                      type="button"
+                      onClick={handleGenerateCode}
+                      disabled={generatingCode}
+                      title="Acak ulang kode barang"
+                      className="shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                      aria-label="Acak ulang kode barang"
+                    >
+                      <RefreshCw className={`h-4 w-4 ${generatingCode ? 'animate-spin' : ''}`} />
+                    </button>
+                  )}
+                </div>
                 {errors.item_code && (
                   <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                     {errors.item_code.message}
@@ -455,6 +499,16 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
           </form>
         </div>
       </div>
+
+      {cameraOpen && (
+        <CameraCaptureModal
+          onCancel={() => setCameraOpen(false)}
+          onCapture={(dataUrl) => {
+            setCameraOpen(false);
+            setRawImageSrc(dataUrl);
+          }}
+        />
+      )}
 
       {rawImageSrc && (
         <ImageCropModal

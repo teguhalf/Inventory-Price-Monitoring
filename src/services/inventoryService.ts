@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { itemSearchFilter } from '../utils/search';
+import { generateRandomItemCode } from '../utils/itemCode';
 import type { InventoryItem } from '../types/database';
 
 const BUCKET = 'item-images';
@@ -69,11 +70,14 @@ export async function deleteItemImage(photoPath: string | null): Promise<void> {
   await supabase.storage.from(BUCKET).remove([photoPath]);
 }
 
-export async function fetchActiveItems(searchQuery = ''): Promise<InventoryItem[]> {
+export async function fetchItems(
+  status: 'active' | 'inactive' = 'active',
+  searchQuery = ''
+): Promise<InventoryItem[]> {
   let query = supabase
     .from('items')
     .select('*')
-    .eq('is_active', true)
+    .eq('is_active', status === 'active')
     .order('updated_at', { ascending: false });
 
   const trimmed = searchQuery.trim();
@@ -86,6 +90,30 @@ export async function fetchActiveItems(searchQuery = ''): Promise<InventoryItem[
     throw new Error(error.message);
   }
   return (data ?? []) as InventoryItem[];
+}
+
+export async function fetchActiveItems(searchQuery = ''): Promise<InventoryItem[]> {
+  return fetchItems('active', searchQuery);
+}
+
+export async function generateUniqueItemCode(): Promise<string> {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const candidate = generateRandomItemCode();
+    const { data, error } = await supabase
+      .from('items')
+      .select('id')
+      .eq('item_code', candidate)
+      .maybeSingle();
+
+    if (error) {
+      // Fallback to generated candidate if query fails
+      return candidate;
+    }
+    if (!data) {
+      return candidate;
+    }
+  }
+  return generateRandomItemCode();
 }
 
 export async function fetchItemById(id: string): Promise<InventoryItem | null> {
@@ -174,5 +202,29 @@ export async function softDeleteItem(itemId: string): Promise<void> {
 
   if (error) {
     throw new Error(error.message);
+  }
+}
+
+export async function reactivateItem(itemId: string): Promise<void> {
+  const { error } = await supabase.rpc('reactivate_item', {
+    p_item_id: itemId,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+export async function hardDeleteItem(itemId: string): Promise<void> {
+  const { data, error } = await supabase.rpc('hard_delete_item', {
+    p_item_id: itemId,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  if (typeof data === 'string' && data) {
+    await deleteItemImage(data);
   }
 }

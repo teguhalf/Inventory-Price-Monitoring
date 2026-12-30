@@ -13,6 +13,7 @@ import {
   Loader2,
   RefreshCw,
   Unlink,
+  UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -23,7 +24,8 @@ import {
   getTelegramSubscription,
 } from '../services/notificationService';
 import type { TelegramSubscription } from '../types/database';
-import { formatDateID, getInitials } from '../utils/formatters';
+import { formatDateID } from '../utils/formatters';
+import { UserAvatar } from '../components/common/UserAvatar';
 
 const profileSchema = z.object({
   full_name: z.string().trim().min(2, 'Nama lengkap minimal 2 karakter').max(100, 'Maksimal 100 karakter'),
@@ -33,15 +35,24 @@ const emailSchema = z.object({
   email: z.string().trim().email('Format email tidak valid'),
 });
 
+const newUserSchema = z.object({
+  full_name: z.string().trim().min(2, 'Nama lengkap minimal 2 karakter').max(100, 'Maksimal 100 karakter'),
+  email: z.string().trim().email('Format email tidak valid'),
+  password: z.string().min(6, 'Password minimal 6 karakter'),
+  role: z.enum(['user', 'admin']),
+});
+
 type ProfileFormValues = z.infer<typeof profileSchema>;
 type EmailFormValues = z.infer<typeof emailSchema>;
+type NewUserFormValues = z.infer<typeof newUserSchema>;
 
 export function Profile() {
-  const { user, profile, refreshProfile } = useAuth();
+  const { user, profile, isAdmin, refreshProfile } = useAuth();
   const toast = useToast();
 
   const [savingName, setSavingName] = useState(false);
   const [savingEmail, setSavingEmail] = useState(false);
+  const [creatingUser, setCreatingUser] = useState(false);
   const [tgSub, setTgSub] = useState<TelegramSubscription | null>(null);
   const [tgLoading, setTgLoading] = useState(true);
   const [linkingTg, setLinkingTg] = useState(false);
@@ -55,6 +66,11 @@ export function Profile() {
   const emailForm = useForm<EmailFormValues>({
     resolver: zodResolver(emailSchema),
     defaultValues: { email: profile?.email || user?.email || '' },
+  });
+
+  const newUserForm = useForm<NewUserFormValues>({
+    resolver: zodResolver(newUserSchema),
+    defaultValues: { full_name: '', email: '', password: '', role: 'user' },
   });
 
   useEffect(() => {
@@ -150,12 +166,43 @@ export function Profile() {
     }
   };
 
-  const initials = getInitials(profile?.full_name, profile?.email || user?.email);
+  const handleCreateUser = async (values: NewUserFormValues) => {
+    setCreatingUser(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('create-user', {
+        body: {
+          full_name: values.full_name,
+          email: values.email,
+          password: values.password,
+          role: values.role,
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      toast.success(
+        'Pengguna baru ditambahkan',
+        `Akun ${values.email} (${values.role}) berhasil dibuat dan siap digunakan.`
+      );
+      newUserForm.reset({ full_name: '', email: '', password: '', role: 'user' });
+    } catch (err) {
+      toast.error(
+        'Gagal menambahkan user',
+        err instanceof Error
+          ? err.message
+          : 'Pastikan Edge Function create-user sudah di-deploy di Supabase.'
+      );
+    } finally {
+      setCreatingUser(false);
+    }
+  };
 
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100">Profil User & Notifikasi</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
+          Profil User & Notifikasi
+        </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Kelola informasi akun Anda dan hubungkan Telegram untuk menerima notifikasi perubahan harga.
         </p>
@@ -164,9 +211,11 @@ export function Profile() {
       {/* Identity Overview Card */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-2xl font-bold text-white shadow-sm">
-            {initials}
-          </div>
+          <UserAvatar
+            email={profile?.email || user?.email}
+            name={profile?.full_name}
+            size="lg"
+          />
 
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -389,6 +438,105 @@ export function Profile() {
           </div>
         )}
       </div>
+
+      {/* Add New User (Admin Only) */}
+      {isAdmin && (
+        <form
+          onSubmit={newUserForm.handleSubmit(handleCreateUser)}
+          className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs space-y-4"
+        >
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+              <UserPlus className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                Tambah Pengguna Baru
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Daftarkan akun pengguna baru (Admin / User) agar dapat masuk ke sistem RegoBarang.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Nama Lengkap <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                placeholder="Budi Santoso"
+                {...newUserForm.register('full_name')}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              {newUserForm.formState.errors.full_name && (
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                  {newUserForm.formState.errors.full_name.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Email <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="email"
+                placeholder="budi@perusahaan.com"
+                {...newUserForm.register('email')}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              {newUserForm.formState.errors.email && (
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                  {newUserForm.formState.errors.email.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Password <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="password"
+                placeholder="Minimal 6 karakter"
+                {...newUserForm.register('password')}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              {newUserForm.formState.errors.password && (
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                  {newUserForm.formState.errors.password.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Role Akun <span className="text-rose-500">*</span>
+              </label>
+              <select
+                {...newUserForm.register('role')}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              >
+                <option value="user">User (Lihat & Notifikasi)</option>
+                <option value="admin">Admin (Kelola Barang & User)</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="submit"
+              disabled={creatingUser}
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
+            >
+              {creatingUser ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
+              Tambah User
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }
