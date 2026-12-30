@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ThemeToggle } from '../theme/ThemeToggle';
+import { LogoutConfirmModal } from '../common/LogoutConfirmModal';
 import { getInitials } from '../../utils/formatters';
 
 interface SidebarProps {
@@ -33,6 +35,7 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const { profile, signOut } = useAuth();
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const initials = getInitials(profile?.full_name, profile?.email);
 
   const renderContent = (isMobile: boolean) => {
@@ -154,7 +157,7 @@ export function Sidebar({
             {!isCollapsed && (
               <button
                 type="button"
-                onClick={signOut}
+                onClick={() => setLogoutConfirmOpen(true)}
                 title="Keluar"
                 aria-label="Keluar dari aplikasi"
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 transition-colors cursor-pointer"
@@ -167,7 +170,7 @@ export function Sidebar({
           {isCollapsed && (
             <button
               type="button"
-              onClick={signOut}
+              onClick={() => setLogoutConfirmOpen(true)}
               title="Keluar"
               aria-label="Keluar dari aplikasi"
               className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 transition-colors cursor-pointer"
@@ -204,6 +207,15 @@ export function Sidebar({
           </aside>
         </div>
       )}
+
+      <LogoutConfirmModal
+        open={logoutConfirmOpen}
+        onCancel={() => setLogoutConfirmOpen(false)}
+        onConfirm={() => {
+          setLogoutConfirmOpen(false);
+          signOut();
+        }}
+      />
     </>
   );
 }
