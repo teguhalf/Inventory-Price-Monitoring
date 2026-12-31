@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Header } from './Header';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Menu,
@@ -37,16 +38,10 @@ export function TopBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [clockNow, setClockNow] = useState(() => new Date());
-  const [quoteIndex, setQuoteIndex] = useState(0);
 
   useEffect(() => {
     const timer = window.setInterval(() => setClockNow(new Date()), 1000);
     return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    const carousel = window.setInterval(() => setQuoteIndex((index) => index + 1), 5500);
-    return () => window.clearInterval(carousel);
   }, []);
 
   const wibTime = new Intl.DateTimeFormat('id-ID', {
@@ -63,41 +58,6 @@ export function TopBar() {
     month: 'long',
     year: 'numeric',
   }).format(clockNow);
-  const wibHour = Number(new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Jakarta',
-    hour: '2-digit',
-    hourCycle: 'h23',
-  }).format(clockNow));
-
-  const motivationalQuotes =
-    wibHour >= 5 && wibHour < 11
-      ? [
-          'Awali hari dengan langkah kecil yang konsisten.',
-          'Fokus pada prioritas, lalu tuntaskan satu per satu.',
-          'Hari yang produktif dimulai dari keputusan untuk bergerak.',
-          'Kesempatan baru selalu hadir bersama pagi yang baru.',
-        ]
-      : wibHour >= 11 && wibHour < 15
-        ? [
-            'Tetap fokus, tetapi jangan lupa beri jeda untuk diri sendiri.',
-            'Satu langkah baik di tengah hari tetap membawa kemajuan.',
-            'Atur napas, segarkan pikiran, lalu lanjutkan pekerjaan.',
-            'Konsistensi lebih penting daripada terburu-buru.',
-          ]
-        : wibHour >= 15 && wibHour < 18
-          ? [
-              'Sedikit lagi, tuntaskan target hari ini dengan baik.',
-              'Rapikan prioritas dan selesaikan yang paling berarti.',
-              'Usaha yang konsisten hari ini menjadi hasil esok hari.',
-              'Jaga semangat sampai pekerjaan penting terselesaikan.',
-            ]
-          : [
-              'Terima kasih sudah berusaha hari ini. Kamu sudah melakukan yang terbaik.',
-              'Luangkan waktu untuk refleksi, lalu istirahat dengan tenang.',
-              'Tidak semua hal harus selesai hari ini. Pulihkan energi untuk esok.',
-              'Apresiasi setiap kemajuan kecil yang berhasil kamu capai.',
-            ];
-  const currentQuote = motivationalQuotes[quoteIndex % motivationalQuotes.length];
 
   // Close drawer on route change
   useEffect(() => {
@@ -123,8 +83,8 @@ export function TopBar() {
   return (
     <>
       <div className="sticky top-0 z-30 bg-tag-ink text-white shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 lg:px-8">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3 sm:flex-nowrap">
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
@@ -139,9 +99,19 @@ export function TopBar() {
               <img src="/owl.ico" alt="" className="h-8 w-8 object-contain sm:h-9 sm:w-9" />
               <span>RegoBarang</span>
             </NavLink>
+            <div className="w-full min-w-0 pl-12 sm:w-56 sm:pl-0 lg:w-72">
+              <Header />
+            </div>
           </div>
 
-          <NavLink
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
+            <div className="min-w-0 text-right">
+              <p className="whitespace-nowrap font-mono text-sm font-semibold tracking-wide tabular-nums sm:text-base">
+                {wibTime} <span className="font-sans text-[10px] font-semibold tracking-normal text-white/70 sm:text-xs">WIB</span>
+              </p>
+              <p className="hidden whitespace-nowrap text-[10px] capitalize text-white/65 sm:block">{wibDate}</p>
+            </div>
+            <NavLink
             to="/profile"
             className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 hover:bg-white/10 transition-colors"
             title="Lihat Profil"
@@ -150,24 +120,7 @@ export function TopBar() {
             <span className="hidden text-sm font-medium sm:block max-w-[160px] truncate">
               {displayName}
             </span>
-          </NavLink>
-        </div>
-
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 border-t border-white/10 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div className="min-w-0">
-            <p className="font-mono text-lg font-semibold tracking-wider tabular-nums sm:text-xl">
-              {wibTime} <span className="font-sans text-xs font-semibold tracking-normal text-white/70">WIB</span>
-            </p>
-            <p className="text-[11px] capitalize text-white/65 sm:text-xs">{wibDate}</p>
-          </div>
-          <div className="flex h-10 min-w-0 items-center overflow-hidden sm:max-w-[62%] sm:justify-end">
-            <p
-              key={currentQuote}
-              className="quote-fade-slide line-clamp-2 w-full text-xs leading-relaxed text-white/80 sm:text-right sm:text-sm"
-              aria-live="polite"
-            >
-              {currentQuote}
-            </p>
+            </NavLink>
           </div>
         </div>
       </div>
