@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Package, X, ZoomIn } from 'lucide-react';
+import { Package, X } from 'lucide-react';
 import { getSignedItemImageUrl } from '../../services/inventoryService';
 
 interface ItemThumbnailProps {
@@ -89,9 +89,6 @@ export function ItemThumbnail({ photoPath, alt, size = 'sm', zoomable = false }:
           className="h-full w-full object-cover border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 transition-transform duration-300 group-hover:scale-110"
           loading="lazy"
         />
-        <span className="absolute inset-0 flex items-center justify-center bg-slate-950/0 text-white opacity-0 transition-all duration-200 group-hover:bg-slate-950/25 group-hover:opacity-100">
-          <ZoomIn className="h-7 w-7 drop-shadow" />
-        </span>
       </button>
 
       {previewOpen && (
