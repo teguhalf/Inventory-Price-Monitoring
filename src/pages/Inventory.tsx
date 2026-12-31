@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Header } from '../components/layout/Header';
 import {
   Plus,
   Pencil,
@@ -119,15 +120,20 @@ export function Inventory() {
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-          <div className="min-w-0">
-            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
-              Data Barang Inventaris
-            </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              {statusFilter === 'active'
-                ? 'Daftar barang aktif perusahaan beserta harga terkini yang tercatat.'
-                : 'Daftar barang nonaktif. Admin dapat mengaktifkan kembali atau menghapus permanen.'}
-            </p>
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <div className="min-w-0">
+              <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
+                Data Barang Inventaris
+              </h1>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                {statusFilter === 'active'
+                  ? 'Daftar barang aktif perusahaan beserta harga terkini yang tercatat.'
+                  : 'Daftar barang nonaktif. Admin dapat mengaktifkan kembali atau menghapus permanen.'}
+              </p>
+            </div>
+            <div className="w-full min-w-0 sm:w-64 lg:w-80">
+              <Header />
+            </div>
           </div>
         </div>
 
