@@ -344,9 +344,9 @@ export function Profile() {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="w-full min-w-0 max-w-none space-y-5 overflow-x-clip sm:space-y-6">
       <div>
-        <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
+        <h1 className="text-[clamp(1.65rem,3vw,2.25rem)] font-bold leading-tight tracking-tight text-slate-900 dark:text-slate-100">
           Profil User & Notifikasi
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -354,8 +354,9 @@ export function Profile() {
         </p>
       </div>
 
-      {/* Identity Overview Card */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+      {/* Responsive profile overview */}
+      <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(16rem,0.85fr)] sm:gap-6">
+      <div className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
           <div className="flex shrink-0 flex-col items-center gap-2">
             <UserAvatar
@@ -414,6 +415,78 @@ export function Profile() {
             </div>
           </div>
         </div>
+      </div>
+
+      <aside className="flex min-w-0 flex-col gap-4">
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+          <div className="flex items-center gap-2">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+              <Shield className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Ringkasan Akun</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Status dan informasi akun Anda</p>
+            </div>
+          </div>
+          <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="flex min-w-0 items-center justify-between gap-3 py-3">
+              <span className="text-sm text-slate-500 dark:text-slate-400">Status akun</span>
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${profile?.is_active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'}`}>
+                {profile?.is_active ? 'Aktif' : 'Nonaktif'}
+              </span>
+            </div>
+            <div className="flex min-w-0 items-center justify-between gap-3 py-3">
+              <span className="text-sm text-slate-500 dark:text-slate-400">Hak akses</span>
+              <span className="max-w-[55%] truncate text-right text-sm font-medium capitalize text-slate-800 dark:text-slate-200">{profile?.role || 'user'}</span>
+            </div>
+            <div className="flex min-w-0 items-center justify-between gap-3 py-3">
+              <span className="text-sm text-slate-500 dark:text-slate-400">Bergabung</span>
+              <span className="text-right text-sm font-medium text-slate-800 dark:text-slate-200">{formatDateID(profile?.created_at)}</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+          <div className="flex items-center gap-2">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-300">
+              <Send className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Saluran Notifikasi</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Ringkasan kontak notifikasi</p>
+            </div>
+          </div>
+          <div className="mt-4 space-y-3">
+            <div className="flex min-w-0 items-start gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Email</p>
+                <p className="break-all text-xs text-slate-500 dark:text-slate-400">{profile?.email || user?.email || 'Belum tersedia'}</p>
+              </div>
+              <span className={`shrink-0 text-[11px] font-semibold ${(profile?.email || user?.email) ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                {(profile?.email || user?.email) ? 'Tersedia' : 'Belum ada'}
+              </span>
+            </div>
+            <div className="flex min-w-0 items-start gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+              <Send className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Telegram</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{tgLoading ? 'Memeriksa koneksi…' : tgSub ? 'Akun Telegram terhubung' : 'Belum terhubung'}</p>
+              </div>
+              {tgLoading ? (
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-slate-400" />
+              ) : tgSub ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+              ) : (
+                <XCircle className="h-4 w-4 shrink-0 text-amber-500" />
+              )}
+            </div>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            Notifikasi dikirim saat terdapat perubahan harga barang. Kelola alamat email dan koneksi Telegram pada bagian pengaturan di bawah.
+          </p>
+        </section>
+      </aside>
       </div>
 
       
@@ -479,11 +552,11 @@ export function Profile() {
       )}
 
       {/* Forms Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 sm:gap-6">
         {/* Update Full Name */}
         <form
           onSubmit={nameForm.handleSubmit(handleSaveName)}
-          className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs space-y-4"
+          className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs space-y-4 sm:p-6"
         >
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             Informasi Profil
@@ -519,7 +592,7 @@ export function Profile() {
         {/* Update Email via Supabase Auth */}
         <form
           onSubmit={emailForm.handleSubmit(handleUpdateEmail)}
-          className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs space-y-4"
+          className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs space-y-4 sm:p-6"
         >
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             Alamat Email (Notifikasi Email)
@@ -554,8 +627,8 @@ export function Profile() {
       </div>
 
       {/* Telegram Connection Section */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs space-y-4 sm:p-6">
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               Koneksi Telegram (Wajib untuk Notifikasi Real-time)
