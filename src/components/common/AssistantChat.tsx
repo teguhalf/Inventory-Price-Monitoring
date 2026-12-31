@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bot, Check, Loader2, MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import { Check, Loader2, Send, Sparkles, X, Minus, Bot, PackageSearch, TrendingUp, Plus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 
@@ -22,12 +22,18 @@ type ChatResponse = { reply: string; action: ChatAction | null };
 const money = (value: number | null) =>
   value == null ? '—' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
 
+const suggestions = [
+  { label: 'Cari barang', prompt: 'Tampilkan dan bantu saya mencari barang di inventaris.', icon: PackageSearch },
+  { label: 'Analisis harga', prompt: 'Analisis perubahan harga barang terbaru.', icon: TrendingUp },
+  { label: 'Tambah barang', prompt: 'Saya ingin menambahkan barang baru ke inventaris.', icon: Plus },
+];
+
 export function AssistantChat() {
   const { user, profile, isAdmin } = useAuth();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'assistant', content: 'Halo! Saya asisten RegoBarang. Saya bisa membantu mencari barang, menganalisis perubahan harga, dan menyiapkan perubahan data inventaris.' },
+    { role: 'assistant', content: 'Halo! Saya Rego AI. Saya siap membantu mencari barang, menganalisis perubahan harga, dan menyiapkan perubahan data inventaris.' },
   ]);
   const [pendingAction, setPendingAction] = useState<ChatAction | null>(null);
   const [busy, setBusy] = useState(false);
@@ -98,38 +104,69 @@ export function AssistantChat() {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-label={open ? 'Tutup asisten AI' : 'Buka asisten AI'}
-        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-tag-ink text-white shadow-xl transition hover:scale-105 hover:shadow-2xl"
+        aria-label={open ? 'Tutup Rego AI' : 'Buka Rego AI'}
+        aria-expanded={open}
+        className="group fixed bottom-5 right-5 z-50 grid h-[68px] w-[68px] place-items-center rounded-full outline-none transition-transform duration-300 hover:scale-105 focus-visible:ring-4 focus-visible:ring-amber-300/50"
       >
-        {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
+        <span className="absolute inset-0 rounded-full bg-amber-400/25 blur-xl transition-opacity duration-300 group-hover:opacity-100" />
+        <span className="absolute inset-0 rounded-full border border-white/70 bg-gradient-to-br from-white/80 via-white/25 to-amber-200/50 shadow-[0_10px_35px_rgba(15,23,42,0.22)] backdrop-blur-xl dark:border-white/20 dark:from-slate-700/80 dark:via-slate-800/50 dark:to-amber-500/30" />
+        <span className="absolute inset-[7px] rounded-full border border-white/70 bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 shadow-inner dark:border-white/20 dark:from-amber-300 dark:via-amber-500 dark:to-orange-600" />
+        <span className="absolute inset-[12px] rounded-full bg-[radial-gradient(circle_at_32%_25%,rgba(255,255,255,0.95),rgba(255,255,255,0.12)_38%,transparent_62%)]" />
+        <span className="relative z-10 flex h-8 w-8 items-center justify-center text-slate-950 drop-shadow-sm transition-transform duration-300 group-hover:rotate-12">
+          {open ? <X className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}
+        </span>
+        {!open && <span className="absolute -right-0.5 -top-0.5 h-4 w-4 rounded-full border-[3px] border-white bg-emerald-400 shadow-sm dark:border-slate-900" />}
       </button>
 
       {open && (
-        <section className="fixed bottom-24 right-4 z-40 flex h-[min(680px,calc(100dvh-8rem))] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900" aria-label="Chatbot RegoBarang">
-          <header className="flex items-center justify-between bg-tag-ink px-4 py-3 text-white">
+        <section
+          className="fixed bottom-[104px] right-4 z-50 flex h-[min(700px,calc(100dvh-8rem))] w-[min(430px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[28px] border border-white/70 bg-white/75 shadow-[0_24px_90px_rgba(15,23,42,0.28)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-950/75"
+          aria-label="Chatbot RegoBarang"
+        >
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,191,36,0.20),transparent_48%),radial-gradient(ellipse_at_bottom_left,rgba(56,189,248,0.10),transparent_45%)]" />
+          <header className="relative flex items-center justify-between border-b border-white/60 bg-white/35 px-5 py-4 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10"><Bot className="h-5 w-5" /></span>
-              <div><p className="text-sm font-semibold">Asisten RegoBarang</p><p className="text-[11px] text-white/65">AI Inventory Assistant</p></div>
+              <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-2xl border border-white/70 bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 text-slate-950 shadow-lg shadow-amber-500/20 dark:border-white/20">
+                <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,white,transparent_55%)]" />
+                <Sparkles className="relative h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">Rego AI</p>
+                <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" /> AI Inventory Assistant</p>
+              </div>
             </div>
-            <button type="button" onClick={() => setOpen(false)} className="rounded-lg p-2 hover:bg-white/10" aria-label="Tutup"><X className="h-4 w-4" /></button>
+            <button type="button" onClick={() => setOpen(false)} className="rounded-xl border border-white/70 bg-white/50 p-2 text-slate-500 transition hover:bg-white/80 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10" aria-label="Minimalkan"><Minus className="h-4 w-4" /></button>
           </header>
 
-          <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-3 dark:bg-slate-950/50">
+          <div className="relative flex-1 space-y-3 overflow-y-auto p-4">
             {messages.map((message, index) => (
               <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${message.role === 'user' ? 'rounded-br-md bg-tag-ink text-white' : 'rounded-bl-md border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
-                  {message.role === 'assistant' && <Sparkles className="mb-1 inline h-3.5 w-3.5 text-amber-500" />}
+                {message.role === 'assistant' && (
+                  <span className="mr-2 mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-white/70 bg-white/65 text-amber-600 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/10 dark:text-amber-300"><Bot className="h-4 w-4" /></span>
+                )}
+                <div className={`max-w-[84%] whitespace-pre-wrap rounded-[20px] px-4 py-3 text-[13px] leading-relaxed shadow-sm backdrop-blur-xl ${message.role === 'user' ? 'rounded-br-md border border-amber-300/50 bg-gradient-to-br from-amber-300/95 to-orange-400/95 text-slate-950' : 'rounded-bl-md border border-white/70 bg-white/65 text-slate-700 dark:border-white/10 dark:bg-white/[0.07] dark:text-slate-200'}`}>
                   {message.content}
                 </div>
               </div>
             ))}
 
+            {messages.length === 1 && !busy && (
+              <div className="ml-9 mt-4 space-y-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Mulai dengan</p>
+                {suggestions.map(({ label, prompt: suggestion, icon: Icon }) => (
+                  <button key={label} type="button" onClick={() => setInput(suggestion)} className="flex w-full items-center gap-2.5 rounded-2xl border border-white/70 bg-white/45 px-3 py-2.5 text-left text-xs font-medium text-slate-600 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/80 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white">
+                    <Icon className="h-4 w-4 text-amber-600 dark:text-amber-300" />{label}<span className="ml-auto text-slate-400">↗</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {pendingAction && (
-              <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-slate-800 dark:border-amber-700 dark:bg-amber-950/30 dark:text-slate-100">
-                <p className="text-xs font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300">Konfirmasi tindakan</p>
+              <div className="ml-9 rounded-2xl border border-amber-300/70 bg-amber-50/75 p-3.5 text-slate-800 shadow-sm backdrop-blur-xl dark:border-amber-500/30 dark:bg-amber-950/35 dark:text-slate-100">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-800 dark:text-amber-300">Konfirmasi tindakan</p>
                 <p className="mt-1 text-sm font-semibold">{actionLabel}</p>
                 {pendingAction.type !== 'soft_delete_item' ? (
-                  <dl className="mt-2 space-y-1 text-xs">
+                  <dl className="mt-2 space-y-1.5 text-xs">
                     <div className="flex justify-between gap-3"><dt className="text-slate-500">Nama barang</dt><dd className="text-right font-medium">{pendingAction.item_name || '—'}</dd></div>
                     <div className="flex justify-between gap-3"><dt className="text-slate-500">Kategori</dt><dd className="text-right">{pendingAction.category || '—'}</dd></div>
                     <div className="flex justify-between gap-3"><dt className="text-slate-500">Harga</dt><dd className="text-right font-medium">{money(pendingAction.current_price)}</dd></div>
@@ -138,22 +175,24 @@ export function AssistantChat() {
                 <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{pendingAction.reason}</p>
                 {!isAdmin && <p className="mt-2 text-xs font-medium text-rose-600">Hanya administrator aktif yang dapat mengubah data.</p>}
                 <div className="mt-3 flex gap-2">
-                  <button type="button" onClick={confirmAction} disabled={!isAdmin || busy} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"><Check className="h-3.5 w-3.5" />Setujui & jalankan</button>
-                  <button type="button" onClick={() => setPendingAction(null)} disabled={busy} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-600">Batal</button>
+                  <button type="button" onClick={confirmAction} disabled={!isAdmin || busy} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"><Check className="h-3.5 w-3.5" />Setujui & jalankan</button>
+                  <button type="button" onClick={() => setPendingAction(null)} disabled={busy} className="rounded-xl border border-slate-300/80 bg-white/50 px-3 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-300">Batal</button>
                 </div>
               </div>
             )}
 
-            {busy && <div className="flex items-center gap-2 text-xs text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Sedang memproses...</div>}
-            {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{error}</p>}
+            {busy && <div className="ml-9 flex items-center gap-2 rounded-xl border border-white/60 bg-white/45 px-3 py-2 text-xs text-slate-500 backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-slate-400"><Loader2 className="h-4 w-4 animate-spin text-amber-500" />Sedang memproses...</div>}
+            {error && <p role="alert" className="ml-9 rounded-xl border border-rose-200/70 bg-rose-50/80 px-3 py-2.5 text-xs text-rose-700 backdrop-blur dark:border-rose-500/20 dark:bg-rose-950/40 dark:text-rose-300">{error}</p>}
             <div ref={endRef} />
           </div>
 
-          <form onSubmit={(event) => { event.preventDefault(); void sendMessage(); }} className="flex items-end gap-2 border-t border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void sendMessage(); } }} placeholder="Tanyakan data atau minta perubahan..." rows={1} className="max-h-28 min-h-10 flex-1 resize-y rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-slate-500 dark:border-slate-700 dark:bg-slate-800" />
-            <button type="submit" disabled={!input.trim() || busy} aria-label="Kirim pesan" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tag-ink text-white hover:opacity-90 disabled:opacity-40"><Send className="h-4 w-4" /></button>
+          <form onSubmit={(event) => { event.preventDefault(); void sendMessage(); }} className="relative border-t border-white/60 bg-white/35 p-3.5 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="flex items-end gap-2 rounded-2xl border border-white/80 bg-white/70 p-1.5 shadow-inner shadow-slate-900/[0.03] backdrop-blur-xl focus-within:border-amber-300 dark:border-white/10 dark:bg-slate-900/60">
+              <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void sendMessage(); } }} placeholder="Tanyakan sesuatu ke Rego AI..." rows={1} className="max-h-28 min-h-10 flex-1 resize-y bg-transparent px-2.5 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-white" />
+              <button type="submit" disabled={!input.trim() || busy} aria-label="Kirim pesan" className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-orange-400 text-slate-950 shadow-md shadow-amber-500/20 transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40"><Send className="h-4 w-4" /></button>
+            </div>
+            <p className="mt-2 text-center text-[10px] text-slate-400">Perubahan data hanya dilakukan setelah persetujuan admin.</p>
           </form>
-          <p className="bg-white px-3 pb-2 text-[10px] text-slate-400 dark:bg-slate-900">Perubahan data hanya dilakukan setelah persetujuan admin.</p>
         </section>
       )}
     </>
