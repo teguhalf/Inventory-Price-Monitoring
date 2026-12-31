@@ -134,7 +134,7 @@ export function ItemDetail() {
       {/* Item Overview Card */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
         <div className="flex flex-col md:flex-row gap-6">
-          <ItemThumbnail photoPath={item.photo_path} alt={item.item_name} size="lg" />
+          <ItemThumbnail photoPath={item.photo_path} alt={item.item_name} size="lg" zoomable />
 
           <div className="flex-1 min-w-0 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
