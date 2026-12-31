@@ -18,15 +18,33 @@ export function getAvatarColorClass(email?: string | null): string {
   return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
 }
 
+/**
+ * Resolve a Gravatar image from the user's normalized email address.
+ * Gravatar uses the SHA-256 hash of the trimmed, lowercase email.
+ * If no Gravatar profile exists, its identicon is used as a visual fallback.
+ */
 export async function getGravatarUrl(email?: string | null, size = 160): Promise<string | null> {
   const normalized = email?.trim().toLowerCase();
   if (!normalized || typeof crypto === 'undefined' || !crypto.subtle) {
     return null;
   }
-  const data = new TextEncoder().encode(normalized);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  const hex = Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-  return `https://www.gravatar.com/avatar/${hex}?s=${size}&d=identicon`;
+
+  try {
+    const data = new TextEncoder().encode(normalized);
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    const hash = Array.from(new Uint8Array(digest))
+      .map((byte) => byte.toString(16).padStart(2, '0'))
+      .join('');
+
+    const params = new URLSearchParams({
+      s: String(size),
+      d: 'identicon',
+    });
+
+    // Use Gravatar's canonical hostname to avoid relying on a www redirect.
+    return `https://gravatar.com/avatar/${hash}?${params.toString()}`;
+  } catch (error) {
+    console.warn('Tidak dapat membuat URL Gravatar:', error);
+    return null;
+  }
 }
