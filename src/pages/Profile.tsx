@@ -27,6 +27,7 @@ import {
 import type { TelegramSubscription } from '../types/database';
 import { formatDateID } from '../utils/formatters';
 import { UserAvatar } from '../components/common/UserAvatar';
+import Cropper, { type Area } from 'react-easy-crop';
 
 const profileSchema = z.object({
   full_name: z.string().trim().min(2, 'Nama lengkap minimal 2 karakter').max(100, 'Maksimal 100 karakter'),
@@ -59,7 +60,63 @@ export function Profile() {
   const [linkingTg, setLinkingTg] = useState(false);
   const [deepLink, setDeepLink] = useState<string | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [selectedAvatarFile, setSelectedAvatarFile] = useState<File | null>(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!selectedAvatarFile) {
+      setAvatarPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(selectedAvatarFile);
+    setAvatarPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [selectedAvatarFile]);
+
+  const onCropComplete = useCallback((_area: Area, pixels: Area) => {
+    setCroppedAreaPixels(pixels);
+  }, []);
+
+  const createCroppedAvatar = async (): Promise<Blob> => {
+    if (!avatarPreviewUrl || !croppedAreaPixels) {
+      throw new Error('Pilih area foto terlebih dahulu.');
+    }
+    const image = new Image();
+    image.src = avatarPreviewUrl;
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error('Foto tidak dapat dibaca.'));
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Browser tidak mendukung pemrosesan foto.');
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(
+      image,
+      croppedAreaPixels.x,
+      croppedAreaPixels.y,
+      croppedAreaPixels.width,
+      croppedAreaPixels.height,
+      0,
+      0,
+      512,
+      512
+    );
+    return new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => blob ? resolve(blob) : reject(new Error('Gagal memproses foto menjadi WebP.')),
+        'image/webp',
+        0.82
+      );
+    });
+  };
   const avatarUrl = profile?.avatar_path
     ? supabase.storage.from('profile-avatars').getPublicUrl(profile.avatar_path).data.publicUrl
     : null;
@@ -103,27 +160,21 @@ export function Profile() {
     loadTelegramStatus();
   }, [loadTelegramStatus]);
 
-  const handleAvatarUpload = async (file?: File) => {
-    if (!user || !file) return;
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
-      toast.error('Format tidak didukung', 'Gunakan JPG, PNG, atau WebP.');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Ukuran foto terlalu besar', 'Ukuran maksimal foto profil adalah 5 MB.');
-      return;
-    }
-
+  const handleAvatarUpload = async () => {
+    if (!user || !selectedAvatarFile) return;
     setUploadingAvatar(true);
-    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-    const path = `${user.id}/avatar-${Date.now()}.${extension}`;
     const previousPath = profile?.avatar_path;
 
     try {
+      const croppedBlob = await createCroppedAvatar();
+      const file = new File([croppedBlob], `avatar-${Date.now()}.webp`, { type: 'image/webp' });
+      const path = `${user.id}/avatar-${Date.now()}.webp`;
+
+      // A unique path is used for every upload, so upsert is unnecessary.
+      // This avoids requiring UPDATE/SELECT permission just to create a new avatar.
       const { error: uploadError } = await supabase.storage
         .from('profile-avatars')
-        .upload(path, file, { upsert: true, contentType: file.type });
+        .upload(path, file, { upsert: false, contentType: 'image/webp', cacheControl: '3600' });
       if (uploadError) throw uploadError;
 
       const { error: updateError } = await supabase
@@ -137,15 +188,35 @@ export function Profile() {
 
       await refreshProfile();
       if (previousPath && previousPath !== path) {
-        await supabase.storage.from('profile-avatars').remove([previousPath]);
+        const { error: removeError } = await supabase.storage.from('profile-avatars').remove([previousPath]);
+        if (removeError) console.warn('Foto profil lama tidak dapat dihapus:', removeError.message);
       }
-      toast.success('Foto profil diperbarui', 'Foto profil berhasil disimpan.');
+      setSelectedAvatarFile(null);
+      setCroppedAreaPixels(null);
+      setZoom(1);
+      toast.success('Foto profil diperbarui', 'Foto berhasil dipotong dan disimpan dalam format WebP.');
     } catch (err) {
       toast.error('Gagal mengunggah foto', err instanceof Error ? err.message : 'Terjadi kesalahan.');
     } finally {
       setUploadingAvatar(false);
-      if (avatarInputRef.current) avatarInputRef.current.value = '';
     }
+  };
+
+  const handleAvatarFileSelected = (file?: File) => {
+    if (!file) return;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Format tidak didukung', 'Gunakan JPG, PNG, atau WebP.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Ukuran foto terlalu besar', 'Ukuran file sumber maksimal 10 MB.');
+      return;
+    }
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+    setCroppedAreaPixels(null);
+    setSelectedAvatarFile(file);
   };
 
   const handleSaveName = async (values: ProfileFormValues) => {
@@ -274,7 +345,7 @@ export function Profile() {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               className="hidden"
-              onChange={(event) => handleAvatarUpload(event.target.files?.[0])}
+              onChange={(event) => { handleAvatarFileSelected(event.target.files?.[0]); event.currentTarget.value = ''; }}
             />
             <button
               type="button"
@@ -320,6 +391,68 @@ export function Profile() {
           </div>
         </div>
       </div>
+
+      
+      {selectedAvatarFile && avatarPreviewUrl && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/75 p-4">
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
+            <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Sesuaikan Foto Profil</h3>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Geser foto dan atur zoom. Area lingkaran menjadi foto profil.</p>
+            </div>
+            <div className="relative h-80 w-full bg-slate-950">
+              <Cropper
+                image={avatarPreviewUrl}
+                crop={crop}
+                zoom={zoom}
+                aspect={1}
+                cropShape="round"
+                showGrid={false}
+                onCropChange={setCrop}
+                onZoomChange={setZoom}
+                onCropComplete={onCropComplete}
+                restrictPosition
+              />
+            </div>
+            <div className="space-y-3 px-5 py-4">
+              <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-300">
+                <label htmlFor="avatar-zoom">Perbesar / perkecil</label>
+                <span>{zoom.toFixed(1)}×</span>
+              </div>
+              <input
+                id="avatar-zoom"
+                type="range"
+                min={1}
+                max={3}
+                step={0.1}
+                value={zoom}
+                onChange={(event) => setZoom(Number(event.target.value))}
+                className="w-full accent-indigo-600"
+              />
+              <p className="text-xs text-slate-500 dark:text-slate-400">Hasil otomatis dipotong menjadi 512 × 512 piksel dan dikonversi ke WebP.</p>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4 dark:border-slate-800">
+              <button
+                type="button"
+                disabled={uploadingAvatar}
+                onClick={() => { setSelectedAvatarFile(null); setCroppedAreaPixels(null); }}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={uploadingAvatar || !croppedAreaPixels}
+                onClick={handleAvatarUpload}
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              >
+                {uploadingAvatar && <Loader2 className="h-4 w-4 animate-spin" />}
+                {uploadingAvatar ? 'Menyimpan...' : 'Simpan Foto'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Forms Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
