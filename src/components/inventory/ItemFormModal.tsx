@@ -155,14 +155,6 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
   };
 
   const onSubmit = async (values: ItemFormValues) => {
-    if (isEdit && priceChanged && !values.change_note.trim()) {
-      setError('change_note', {
-        type: 'manual',
-        message: 'Catatan perubahan harga wajib diisi ketika harga berubah.',
-      });
-      return;
-    }
-
     setSubmitting(true);
     let newlyUploadedPath: string | null = null;
 
@@ -462,11 +454,11 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
             {priceChanged && (
               <div className="rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/30 p-4">
                 <label className="block text-sm font-medium text-indigo-900 dark:text-indigo-200 mb-1">
-                  Catatan Perubahan Harga <span className="text-rose-500">*</span>
+                  Catatan Perubahan Harga <span className="text-xs font-normal text-slate-500">(Opsional)</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="Contoh: Penyesuaian harga vendor Q1 2027"
+                  placeholder={editingItem && Number(watchedPrice) > Number(editingItem.current_price) ? "Kosongkan untuk catatan otomatis: harga naik dibandingkan harga sebelumnya." : editingItem && Number(watchedPrice) < Number(editingItem.current_price) ? "Kosongkan untuk catatan otomatis: harga turun dibandingkan harga sebelumnya." : "Contoh: Penyesuaian harga vendor Q1 2027"}
                   {...register('change_note')}
                   className="w-full rounded-xl border border-indigo-300 dark:border-indigo-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 />
