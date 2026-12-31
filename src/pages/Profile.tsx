@@ -164,11 +164,13 @@ export function Profile() {
     if (!user || !selectedAvatarFile) return;
     setUploadingAvatar(true);
     const previousPath = profile?.avatar_path;
+    let uploadStage = 'memproses foto';
 
     try {
       const croppedBlob = await createCroppedAvatar();
       const file = new File([croppedBlob], `avatar-${Date.now()}.webp`, { type: 'image/webp' });
       const path = `${user.id}/avatar-${Date.now()}.webp`;
+      uploadStage = 'mengunggah ke Supabase Storage';
 
       // A unique path is used for every upload, so upsert is unnecessary.
       // This avoids requiring UPDATE/SELECT permission just to create a new avatar.
@@ -177,6 +179,7 @@ export function Profile() {
         .upload(path, file, { upsert: false, contentType: 'image/webp', cacheControl: '3600' });
       if (uploadError) throw uploadError;
 
+      uploadStage = 'menyimpan alamat foto ke profil';
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ avatar_path: path })
@@ -186,6 +189,7 @@ export function Profile() {
         throw updateError;
       }
 
+      uploadStage = 'memuat ulang profil';
       await refreshProfile();
       if (previousPath && previousPath !== path) {
         const { error: removeError } = await supabase.storage.from('profile-avatars').remove([previousPath]);
@@ -196,7 +200,27 @@ export function Profile() {
       setZoom(1);
       toast.success('Foto profil diperbarui', 'Foto berhasil dipotong dan disimpan dalam format WebP.');
     } catch (err) {
-      toast.error('Gagal mengunggah foto', err instanceof Error ? err.message : 'Terjadi kesalahan.');
+      const error = err as {
+        message?: string;
+        error?: string;
+        details?: string;
+        hint?: string;
+        code?: string;
+        statusCode?: string | number;
+        name?: string;
+      };
+      const detail = [
+        error?.message || error?.error || (err instanceof Error ? err.message : ''),
+        error?.code ? `Kode: ${error.code}` : '',
+        error?.statusCode ? `HTTP: ${error.statusCode}` : '',
+        error?.details || '',
+        error?.hint ? `Petunjuk: ${error.hint}` : '',
+      ].filter(Boolean).join(' — ');
+      console.error('Profile avatar upload failed:', { stage: uploadStage, error: err });
+      toast.error(
+        'Gagal mengunggah foto',
+        `Tahap: ${uploadStage}. ${detail || 'Detail error tidak tersedia. Buka Developer Tools > Console untuk melihat informasi teknis.'}`
+      );
     } finally {
       setUploadingAvatar(false);
     }
