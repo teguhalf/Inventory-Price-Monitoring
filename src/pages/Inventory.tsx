@@ -27,7 +27,6 @@ import { ItemFormModal } from '../components/inventory/ItemFormModal';
 import { DeleteConfirmModal } from '../components/inventory/DeleteConfirmModal';
 import { ReactivateConfirmModal } from '../components/inventory/ReactivateConfirmModal';
 import { HardDeleteConfirmModal } from '../components/inventory/HardDeleteConfirmModal';
-import { Header } from '../components/layout/Header';
 
 type StatusFilter = 'active' | 'inactive';
 
@@ -130,7 +129,6 @@ export function Inventory() {
                 : 'Daftar barang nonaktif. Admin dapat mengaktifkan kembali atau menghapus permanen.'}
             </p>
           </div>
-          <Header />
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
