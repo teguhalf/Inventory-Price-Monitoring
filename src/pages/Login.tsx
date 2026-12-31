@@ -114,24 +114,24 @@ export function Login() {
 
             <div className="text-center mb-8">
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-                Selamat Datang
+                RegoBarang
               </h1>
               <p className="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                Masuk ke sistem monitoring <span className="font-semibold text-slate-700 dark:text-slate-200">RegoBarang</span>
+                Silahkan login dengan akun yang sudah ada.
               </p>
             </div>
 
             <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
               <div>
                 <label className="sr-only" htmlFor="login-email">
-                  Email Perusahaan
+                  Email
                 </label>
                 <div className="relative">
                   <input
                     id="login-email"
                     type="email"
                     autoComplete="email"
-                    placeholder="Email perusahaan"
+                    placeholder="Email"
                     {...loginForm.register('email')}
                     className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-4 pr-11 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#EA4C1D] focus:outline-none focus:ring-2 focus:ring-[#EA4C1D]/20 transition-all"
                   />
