@@ -1,4 +1,7 @@
 # Setiap function memeriksa otorisasinya sendiri di dalam kode.
+[functions.create-user]
+verify_jwt = false
+
 [functions.create-telegram-link-token]
 verify_jwt = false
 
