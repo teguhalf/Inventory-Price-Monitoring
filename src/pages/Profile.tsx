@@ -384,7 +384,8 @@ export function Profile() {
 
       {/* Responsive profile overview */}
       <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(16rem,0.85fr)] sm:gap-6">
-      <div className="min-w-0 self-start rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs sm:p-6">
+      <div className="min-w-0 space-y-4 sm:space-y-6">
+      <div className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
           <div className="flex shrink-0 flex-col items-center gap-2">
             <UserAvatar
@@ -445,185 +446,21 @@ export function Profile() {
         </div>
       </div>
 
-      <aside className="flex min-w-0 flex-col gap-4">
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
-              <Shield className="h-4 w-4" />
-            </span>
-            <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Ringkasan Akun</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Status dan informasi akun Anda</p>
-            </div>
-          </div>
-          <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
-            <div className="flex min-w-0 items-center justify-between gap-3 py-3">
-              <span className="text-sm text-slate-500 dark:text-slate-400">Status akun</span>
-              <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${profile?.is_active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'}`}>
-                {profile?.is_active ? 'Aktif' : 'Nonaktif'}
-              </span>
-            </div>
-            <div className="flex min-w-0 items-center justify-between gap-3 py-3">
-              <span className="text-sm text-slate-500 dark:text-slate-400">Hak akses</span>
-              <span className="max-w-[55%] truncate text-right text-sm font-medium capitalize text-slate-800 dark:text-slate-200">{profile?.role || 'user'}</span>
-            </div>
-            <div className="flex min-w-0 items-center justify-between gap-3 py-3">
-              <span className="text-sm text-slate-500 dark:text-slate-400">Bergabung</span>
-              <span className="text-right text-sm font-medium text-slate-800 dark:text-slate-200">{formatDateID(profile?.created_at)}</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-300">
-              <Send className="h-4 w-4" />
-            </span>
-            <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Saluran Notifikasi</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Ringkasan kontak notifikasi</p>
-            </div>
-          </div>
-          <div className="mt-4 space-y-3">
-            <div className="flex min-w-0 items-start gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Email</p>
-                <p className="break-all text-xs text-slate-500 dark:text-slate-400">{profile?.email || user?.email || 'Belum tersedia'}</p>
-              </div>
-              <span className={`shrink-0 text-[11px] font-semibold ${(profile?.email || user?.email) ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                {(profile?.email || user?.email) ? 'Tersedia' : 'Belum ada'}
-              </span>
-            </div>
-            <div className="flex min-w-0 items-start gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-              <Send className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Telegram</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{tgLoading ? 'Memeriksa koneksi…' : tgSub ? 'Akun Telegram terhubung' : 'Belum terhubung'}</p>
-              </div>
-              {tgLoading ? (
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-slate-400" />
-              ) : tgSub ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
-              ) : (
-                <XCircle className="h-4 w-4 shrink-0 text-amber-500" />
-              )}
-            </div>
-          </div>
-          <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Notifikasi dikirim saat terdapat perubahan harga barang. Kelola alamat email dan koneksi Telegram pada bagian pengaturan di bawah.
-          </p>
-        </section>
-      </aside>
-      </div>
-
-      
-      {selectedAvatarFile && avatarPreviewUrl && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/75 p-4">
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
-            <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Sesuaikan Foto Profil</h3>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Geser foto dan atur zoom. Area lingkaran menjadi foto profil.</p>
-            </div>
-            <div className="relative h-80 w-full bg-slate-950">
-              <Cropper
-                image={avatarPreviewUrl}
-                crop={crop}
-                zoom={zoom}
-                aspect={1}
-                cropShape="round"
-                showGrid={false}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onCropComplete={onCropComplete}
-                restrictPosition
-              />
-            </div>
-            <div className="space-y-3 px-5 py-4">
-              <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-300">
-                <label htmlFor="avatar-zoom">Perbesar / perkecil</label>
-                <span>{zoom.toFixed(1)}×</span>
-              </div>
-              <input
-                id="avatar-zoom"
-                type="range"
-                min={1}
-                max={3}
-                step={0.1}
-                value={zoom}
-                onChange={(event) => setZoom(Number(event.target.value))}
-                className="w-full accent-indigo-600"
-              />
-              <p className="text-xs text-slate-500 dark:text-slate-400">Hasil otomatis dipotong menjadi 512 × 512 piksel dan dikonversi ke WebP.</p>
-            </div>
-            <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4 dark:border-slate-800">
-              <button
-                type="button"
-                disabled={uploadingAvatar}
-                onClick={() => { setSelectedAvatarFile(null); setCroppedAreaPixels(null); }}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={uploadingAvatar || !croppedAreaPixels}
-                onClick={handleAvatarUpload}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-              >
-                {uploadingAvatar && <Loader2 className="h-4 w-4 animate-spin" />}
-                {uploadingAvatar ? 'Menyimpan...' : 'Simpan Foto'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Profile actions */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <button type="button" onClick={() => setActiveModal('profile')} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800 dark:hover:bg-indigo-950/20">
+      <section className={`grid grid-cols-1 gap-3 ${isAdmin ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+        <button type="button" onClick={() => setActiveModal('profile')} className="flex items-center gap-3 sm:flex-col sm:items-start rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800 dark:hover:bg-indigo-950/20">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300"><Camera className="h-5 w-5" /></span>
           <span><span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">Update Profil</span><span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">Nama, email, dan foto profil</span></span>
         </button>
-        <button type="button" onClick={() => setActiveModal('password')} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800 dark:hover:bg-indigo-950/20">
+        <button type="button" onClick={() => setActiveModal('password')} className="flex items-center gap-3 sm:flex-col sm:items-start rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800 dark:hover:bg-indigo-950/20">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300"><LockKeyhole className="h-5 w-5" /></span>
           <span><span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">Ganti Password</span><span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">Perbarui keamanan akun</span></span>
         </button>
-        {isAdmin && <button type="button" onClick={() => setActiveModal('newUser')} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800 dark:hover:bg-indigo-950/20">
+        {isAdmin && <button type="button" onClick={() => setActiveModal('newUser')} className="flex items-center gap-3 sm:flex-col sm:items-start rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800 dark:hover:bg-indigo-950/20">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300"><UserPlus className="h-5 w-5" /></span>
           <span><span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">Tambahkan Pengguna Baru</span><span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">Buat akun user atau admin</span></span>
         </button>}
       </section>
-
-      {/* Modal: Update Profile */}
-      {activeModal === 'profile' && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setActiveModal(null); }}>
-        <div role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-6">
-          <div className="mb-5 flex items-center justify-between gap-3"><div><h3 id="profile-modal-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">Update Profil</h3><p className="text-xs text-slate-500 dark:text-slate-400">Perbarui informasi dan foto akun Anda.</p></div><button type="button" onClick={() => setActiveModal(null)} className="rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Tutup</button></div>
-          <div className="mb-5 flex items-center gap-4"><UserAvatar email={profile?.email || user?.email} name={profile?.full_name} avatarUrl={avatarUrl} size="lg" /><div><p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Foto Profil</p><p className="mb-2 text-xs text-slate-500 dark:text-slate-400">JPG, PNG, atau WebP (maks. 10 MB).</p><button type="button" onClick={() => avatarInputRef.current?.click()} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"><Camera className="h-4 w-4" /> Pilih Foto</button></div></div>
-          <form onSubmit={(event) => { event.preventDefault(); void handleSaveProfile(); }} className="space-y-4">
-            <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Lengkap</label><input type="text" {...nameForm.register('full_name')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{nameForm.formState.errors.full_name && <p className="mt-1 text-xs text-rose-600">{nameForm.formState.errors.full_name.message}</p>}</div>
-            <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Email Notifikasi</label><input type="email" {...emailForm.register('email')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{emailForm.formState.errors.email && <p className="mt-1 text-xs text-rose-600">{emailForm.formState.errors.email.message}</p>}<p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Perubahan email memerlukan konfirmasi melalui email baru.</p></div>
-            <div className="flex flex-col-reverse justify-end gap-2 pt-2 sm:flex-row"><button type="button" onClick={() => setActiveModal(null)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button><button type="submit" disabled={savingName || savingEmail} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{savingName || savingEmail ? 'Menyimpan...' : 'Simpan Perubahan'}</button></div>
-          </form>
-        </div>
-      </div>}
-
-      {/* Modal: Change Password */}
-      {activeModal === 'password' && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setActiveModal(null); }}><form onSubmit={passwordForm.handleSubmit(handleChangePassword)} className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-6"><div className="flex items-center justify-between"><div><h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Ganti Password</h3><p className="text-xs text-slate-500 dark:text-slate-400">Verifikasi password lama sebelum mengganti.</p></div><button type="button" onClick={() => setActiveModal(null)} className="rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Tutup</button></div>
-        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Password Lama</label><input type="password" autoComplete="current-password" {...passwordForm.register('old_password')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{passwordForm.formState.errors.old_password && <p className="mt-1 text-xs text-rose-600">{passwordForm.formState.errors.old_password.message}</p>}</div>
-        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Password Baru</label><input type="password" autoComplete="new-password" {...passwordForm.register('password')} placeholder="Minimal 8 karakter" className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{passwordForm.formState.errors.password && <p className="mt-1 text-xs text-rose-600">{passwordForm.formState.errors.password.message}</p>}</div>
-        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Konfirmasi Password Baru</label><input type="password" autoComplete="new-password" {...passwordForm.register('confirm_password')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{passwordForm.formState.errors.confirm_password && <p className="mt-1 text-xs text-rose-600">{passwordForm.formState.errors.confirm_password.message}</p>}</div>
-        <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setActiveModal(null)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button><button type="submit" disabled={savingPassword} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{savingPassword ? 'Menyimpan...' : 'Simpan Password'}</button></div>
-      </form></div>}
-
-      {/* Modal: Add User */}
-      {activeModal === 'newUser' && isAdmin && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setActiveModal(null); }}><form onSubmit={newUserForm.handleSubmit(handleCreateUser)} className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-6"><div className="flex items-center justify-between"><div><h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Tambahkan Pengguna Baru</h3><p className="text-xs text-slate-500 dark:text-slate-400">Buat akun baru untuk mengakses RegoBarang.</p></div><button type="button" onClick={() => setActiveModal(null)} className="rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Tutup</button></div>
-        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Lengkap</label><input type="text" placeholder="Nama lengkap" {...newUserForm.register('full_name')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{newUserForm.formState.errors.full_name && <p className="mt-1 text-xs text-rose-600">{newUserForm.formState.errors.full_name.message}</p>}</div>
-        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Email</label><input type="email" placeholder="nama@perusahaan.com" {...newUserForm.register('email')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{newUserForm.formState.errors.email && <p className="mt-1 text-xs text-rose-600">{newUserForm.formState.errors.email.message}</p>}</div>
-        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label><input type="password" autoComplete="new-password" placeholder="Minimal 6 karakter" {...newUserForm.register('password')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{newUserForm.formState.errors.password && <p className="mt-1 text-xs text-rose-600">{newUserForm.formState.errors.password.message}</p>}</div>
-        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Role Akun</label><select {...newUserForm.register('role')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"><option value="user">User</option><option value="admin">Admin</option></select></div>
-        <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setActiveModal(null)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button><button type="submit" disabled={creatingUser} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{creatingUser ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />} Buat Pengguna</button></div>
-      </form></div>}
 
       {/* Telegram Connection Section */}
       <div className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs space-y-4 sm:p-6">
@@ -737,6 +574,171 @@ export function Profile() {
           </div>
         )}
       </div>
+      </div>
+
+      <aside className="flex min-w-0 flex-col gap-4">
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+          <div className="flex items-center gap-2">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+              <Shield className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Ringkasan Akun</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Status dan informasi akun Anda</p>
+            </div>
+          </div>
+          <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="flex min-w-0 items-center justify-between gap-3 py-3">
+              <span className="text-sm text-slate-500 dark:text-slate-400">Status akun</span>
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${profile?.is_active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'}`}>
+                {profile?.is_active ? 'Aktif' : 'Nonaktif'}
+              </span>
+            </div>
+            <div className="flex min-w-0 items-center justify-between gap-3 py-3">
+              <span className="text-sm text-slate-500 dark:text-slate-400">Hak akses</span>
+              <span className="max-w-[55%] truncate text-right text-sm font-medium capitalize text-slate-800 dark:text-slate-200">{profile?.role || 'user'}</span>
+            </div>
+            <div className="flex min-w-0 items-center justify-between gap-3 py-3">
+              <span className="text-sm text-slate-500 dark:text-slate-400">Bergabung</span>
+              <span className="text-right text-sm font-medium text-slate-800 dark:text-slate-200">{formatDateID(profile?.created_at)}</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+          <div className="flex items-center gap-2">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-300">
+              <Send className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Saluran Notifikasi</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Ringkasan kontak notifikasi</p>
+            </div>
+          </div>
+          <div className="mt-4 space-y-3">
+            <div className="flex min-w-0 items-start gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Email</p>
+                <p className="break-all text-xs text-slate-500 dark:text-slate-400">{profile?.email || user?.email || 'Belum tersedia'}</p>
+              </div>
+              <span className={`shrink-0 text-[11px] font-semibold ${(profile?.email || user?.email) ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                {(profile?.email || user?.email) ? 'Tersedia' : 'Belum ada'}
+              </span>
+            </div>
+            <div className="flex min-w-0 items-start gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+              <Send className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Telegram</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{tgLoading ? 'Memeriksa koneksi…' : tgSub ? 'Akun Telegram terhubung' : 'Belum terhubung'}</p>
+              </div>
+              {tgLoading ? (
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-slate-400" />
+              ) : tgSub ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+              ) : (
+                <XCircle className="h-4 w-4 shrink-0 text-amber-500" />
+              )}
+            </div>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            Notifikasi dikirim saat terdapat perubahan harga barang. Kelola alamat email dan koneksi Telegram pada bagian pengaturan profil.
+          </p>
+        </section>
+      </aside>
+      </div>
+
+      
+      {selectedAvatarFile && avatarPreviewUrl && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/75 p-4">
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
+            <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Sesuaikan Foto Profil</h3>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Geser foto dan atur zoom. Area lingkaran menjadi foto profil.</p>
+            </div>
+            <div className="relative h-80 w-full bg-slate-950">
+              <Cropper
+                image={avatarPreviewUrl}
+                crop={crop}
+                zoom={zoom}
+                aspect={1}
+                cropShape="round"
+                showGrid={false}
+                onCropChange={setCrop}
+                onZoomChange={setZoom}
+                onCropComplete={onCropComplete}
+                restrictPosition
+              />
+            </div>
+            <div className="space-y-3 px-5 py-4">
+              <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-300">
+                <label htmlFor="avatar-zoom">Perbesar / perkecil</label>
+                <span>{zoom.toFixed(1)}×</span>
+              </div>
+              <input
+                id="avatar-zoom"
+                type="range"
+                min={1}
+                max={3}
+                step={0.1}
+                value={zoom}
+                onChange={(event) => setZoom(Number(event.target.value))}
+                className="w-full accent-indigo-600"
+              />
+              <p className="text-xs text-slate-500 dark:text-slate-400">Hasil otomatis dipotong menjadi 512 × 512 piksel dan dikonversi ke WebP.</p>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4 dark:border-slate-800">
+              <button
+                type="button"
+                disabled={uploadingAvatar}
+                onClick={() => { setSelectedAvatarFile(null); setCroppedAreaPixels(null); }}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={uploadingAvatar || !croppedAreaPixels}
+                onClick={handleAvatarUpload}
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              >
+                {uploadingAvatar && <Loader2 className="h-4 w-4 animate-spin" />}
+                {uploadingAvatar ? 'Menyimpan...' : 'Simpan Foto'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Update Profile */}
+      {activeModal === 'profile' && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setActiveModal(null); }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-6">
+          <div className="mb-5 flex items-center justify-between gap-3"><div><h3 id="profile-modal-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">Update Profil</h3><p className="text-xs text-slate-500 dark:text-slate-400">Perbarui informasi dan foto akun Anda.</p></div><button type="button" onClick={() => setActiveModal(null)} className="rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Tutup</button></div>
+          <div className="mb-5 flex items-center gap-4"><UserAvatar email={profile?.email || user?.email} name={profile?.full_name} avatarUrl={avatarUrl} size="lg" /><div><p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Foto Profil</p><p className="mb-2 text-xs text-slate-500 dark:text-slate-400">JPG, PNG, atau WebP (maks. 10 MB).</p><button type="button" onClick={() => avatarInputRef.current?.click()} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"><Camera className="h-4 w-4" /> Pilih Foto</button></div></div>
+          <form onSubmit={(event) => { event.preventDefault(); void handleSaveProfile(); }} className="space-y-4">
+            <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Lengkap</label><input type="text" {...nameForm.register('full_name')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{nameForm.formState.errors.full_name && <p className="mt-1 text-xs text-rose-600">{nameForm.formState.errors.full_name.message}</p>}</div>
+            <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Email Notifikasi</label><input type="email" {...emailForm.register('email')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{emailForm.formState.errors.email && <p className="mt-1 text-xs text-rose-600">{emailForm.formState.errors.email.message}</p>}<p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Perubahan email memerlukan konfirmasi melalui email baru.</p></div>
+            <div className="flex flex-col-reverse justify-end gap-2 pt-2 sm:flex-row"><button type="button" onClick={() => setActiveModal(null)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button><button type="submit" disabled={savingName || savingEmail} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{savingName || savingEmail ? 'Menyimpan...' : 'Simpan Perubahan'}</button></div>
+          </form>
+        </div>
+      </div>}
+
+      {/* Modal: Change Password */}
+      {activeModal === 'password' && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setActiveModal(null); }}><form onSubmit={passwordForm.handleSubmit(handleChangePassword)} className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-6"><div className="flex items-center justify-between"><div><h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Ganti Password</h3><p className="text-xs text-slate-500 dark:text-slate-400">Verifikasi password lama sebelum mengganti.</p></div><button type="button" onClick={() => setActiveModal(null)} className="rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Tutup</button></div>
+        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Password Lama</label><input type="password" autoComplete="current-password" {...passwordForm.register('old_password')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{passwordForm.formState.errors.old_password && <p className="mt-1 text-xs text-rose-600">{passwordForm.formState.errors.old_password.message}</p>}</div>
+        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Password Baru</label><input type="password" autoComplete="new-password" {...passwordForm.register('password')} placeholder="Minimal 8 karakter" className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{passwordForm.formState.errors.password && <p className="mt-1 text-xs text-rose-600">{passwordForm.formState.errors.password.message}</p>}</div>
+        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Konfirmasi Password Baru</label><input type="password" autoComplete="new-password" {...passwordForm.register('confirm_password')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{passwordForm.formState.errors.confirm_password && <p className="mt-1 text-xs text-rose-600">{passwordForm.formState.errors.confirm_password.message}</p>}</div>
+        <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setActiveModal(null)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button><button type="submit" disabled={savingPassword} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{savingPassword ? 'Menyimpan...' : 'Simpan Password'}</button></div>
+      </form></div>}
+
+      {/* Modal: Add User */}
+      {activeModal === 'newUser' && isAdmin && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setActiveModal(null); }}><form onSubmit={newUserForm.handleSubmit(handleCreateUser)} className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-6"><div className="flex items-center justify-between"><div><h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Tambahkan Pengguna Baru</h3><p className="text-xs text-slate-500 dark:text-slate-400">Buat akun baru untuk mengakses RegoBarang.</p></div><button type="button" onClick={() => setActiveModal(null)} className="rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Tutup</button></div>
+        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Lengkap</label><input type="text" placeholder="Nama lengkap" {...newUserForm.register('full_name')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{newUserForm.formState.errors.full_name && <p className="mt-1 text-xs text-rose-600">{newUserForm.formState.errors.full_name.message}</p>}</div>
+        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Email</label><input type="email" placeholder="nama@perusahaan.com" {...newUserForm.register('email')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{newUserForm.formState.errors.email && <p className="mt-1 text-xs text-rose-600">{newUserForm.formState.errors.email.message}</p>}</div>
+        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label><input type="password" autoComplete="new-password" placeholder="Minimal 6 karakter" {...newUserForm.register('password')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{newUserForm.formState.errors.password && <p className="mt-1 text-xs text-rose-600">{newUserForm.formState.errors.password.message}</p>}</div>
+        <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Role Akun</label><select {...newUserForm.register('role')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"><option value="user">User</option><option value="admin">Admin</option></select></div>
+        <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setActiveModal(null)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button><button type="submit" disabled={creatingUser} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{creatingUser ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />} Buat Pengguna</button></div>
+      </form></div>}
 
     </div>
   );
