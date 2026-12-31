@@ -69,15 +69,18 @@ BEGIN
         v_clean_note := format(
           'Harga mengalami kenaikan sebesar %s (%s%%) dibandingkan harga sebelumnya.',
           to_char(v_price_difference, 'FM999G999G999G990D00'),
-          to_char((v_price_difference / NULLIF(v_old_price, 0)) * 100, 'FM999G990D00')
+          CASE
+            WHEN v_old_price = 0 THEN 'Tidak dapat dihitung karena harga sebelumnya Rp0'
+            ELSE to_char((v_price_difference / NULLIF(v_old_price, 0)) * 100, 'FM999G990D00') || '%'
+          END
         );
       ELSE
         v_clean_note := format(
           'Harga mengalami penurunan sebesar %s (%s%%) dibandingkan harga sebelumnya.',
           to_char(v_price_difference, 'FM999G999G999G990D00'),
           CASE
-            WHEN v_old_price = 0 THEN '100.00'
-            ELSE to_char((v_price_difference / NULLIF(v_old_price, 0)) * 100, 'FM999G990D00')
+            WHEN v_old_price = 0 THEN 'Tidak dapat dihitung karena harga sebelumnya Rp0'
+            ELSE to_char((v_price_difference / NULLIF(v_old_price, 0)) * 100, 'FM999G990D00') || '%'
           END
         );
       END IF;
