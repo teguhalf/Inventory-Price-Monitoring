@@ -15,6 +15,9 @@ import {
   Unlink,
   UserPlus,
   Camera,
+  LockKeyhole,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -37,6 +40,14 @@ const emailSchema = z.object({
   email: z.string().trim().email('Format email tidak valid'),
 });
 
+const passwordSchema = z.object({
+  password: z.string().min(8, 'Password minimal 8 karakter'),
+  confirm_password: z.string(),
+}).refine((values) => values.password === values.confirm_password, {
+  message: 'Konfirmasi password tidak cocok',
+  path: ['confirm_password'],
+});
+
 const newUserSchema = z.object({
   full_name: z.string().trim().min(2, 'Nama lengkap minimal 2 karakter').max(100, 'Maksimal 100 karakter'),
   email: z.string().trim().email('Format email tidak valid'),
@@ -47,6 +58,7 @@ const newUserSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileSchema>;
 type EmailFormValues = z.infer<typeof emailSchema>;
 type NewUserFormValues = z.infer<typeof newUserSchema>;
+type PasswordFormValues = z.infer<typeof passwordSchema>;
 
 export function Profile() {
   const { user, profile, isAdmin, refreshProfile } = useAuth();
@@ -54,6 +66,9 @@ export function Profile() {
 
   const [savingName, setSavingName] = useState(false);
   const [savingEmail, setSavingEmail] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [creatingUser, setCreatingUser] = useState(false);
   const [tgSub, setTgSub] = useState<TelegramSubscription | null>(null);
   const [tgLoading, setTgLoading] = useState(true);
@@ -129,6 +144,11 @@ export function Profile() {
   const emailForm = useForm<EmailFormValues>({
     resolver: zodResolver(emailSchema),
     defaultValues: { email: profile?.email || user?.email || '' },
+  });
+
+  const passwordForm = useForm<PasswordFormValues>({
+    resolver: zodResolver(passwordSchema),
+    defaultValues: { password: '', confirm_password: '' },
   });
 
   const newUserForm = useForm<NewUserFormValues>({
@@ -283,6 +303,22 @@ export function Profile() {
     }
   };
 
+  const handleChangePassword = async (values: PasswordFormValues) => {
+    setSavingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: values.password });
+      if (error) throw error;
+      passwordForm.reset({ password: '', confirm_password: '' });
+      setShowPassword(false);
+      setShowConfirmPassword(false);
+      toast.success('Password berhasil diubah', 'Gunakan password baru pada login berikutnya.');
+    } catch (err) {
+      toast.error('Gagal mengubah password', err instanceof Error ? err.message : 'Terjadi kesalahan.');
+    } finally {
+      setSavingPassword(false);
+    }
+  };
+
   const handleConnectTelegram = async () => {
     setLinkingTg(true);
     try {
@@ -332,11 +368,11 @@ export function Profile() {
       );
       newUserForm.reset({ full_name: '', email: '', password: '', role: 'user' });
     } catch (err) {
+      const detail = err instanceof Error ? err.message : 'Kesalahan tidak diketahui.';
+      console.error('create-user Edge Function failed:', err);
       toast.error(
         'Gagal menambahkan user',
-        err instanceof Error
-          ? err.message
-          : 'Pastikan Edge Function create-user sudah di-deploy di Supabase.'
+        `${detail}. Pastikan function create-user sudah di-deploy dan periksa Supabase Edge Function Logs.`
       );
     } finally {
       setCreatingUser(false);
@@ -355,8 +391,8 @@ export function Profile() {
       </div>
 
       {/* Responsive profile overview */}
-      <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(16rem,0.85fr)] sm:gap-6">
-      <div className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs sm:p-6">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(16rem,0.85fr)] sm:gap-6">
+      <div className="min-w-0 self-start rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
           <div className="flex shrink-0 flex-col items-center gap-2">
             <UserAvatar
@@ -625,6 +661,63 @@ export function Profile() {
           </button>
         </form>
       </div>
+
+      {/* Change Password */}
+      <form
+        onSubmit={passwordForm.handleSubmit(handleChangePassword)}
+        className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+      >
+        <div className="mb-4 flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <LockKeyhole className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Keamanan Akun</h3>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Perbarui password untuk menjaga keamanan akun Anda.</p>
+          </div>
+        </div>
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="min-w-0">
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Password Baru</label>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                {...passwordForm.register('password')}
+                placeholder="Minimal 8 karakter"
+                className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-11 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              />
+              <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} className="absolute inset-y-0 right-0 inline-flex items-center px-3 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            {passwordForm.formState.errors.password && <p className="mt-1 text-xs text-rose-600">{passwordForm.formState.errors.password.message}</p>}
+          </div>
+          <div className="min-w-0">
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Konfirmasi Password Baru</label>
+            <div className="relative">
+              <input
+                type={showConfirmPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                {...passwordForm.register('confirm_password')}
+                placeholder="Ulangi password baru"
+                className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-11 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              />
+              <button type="button" onClick={() => setShowConfirmPassword((value) => !value)} aria-label={showConfirmPassword ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'} className="absolute inset-y-0 right-0 inline-flex items-center px-3 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            {passwordForm.formState.errors.confirm_password && <p className="mt-1 text-xs text-rose-600">{passwordForm.formState.errors.confirm_password.message}</p>}
+          </div>
+        </div>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Password minimal 8 karakter. Anda tidak perlu memasukkan password lama.</p>
+          <button type="submit" disabled={savingPassword} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
+            {savingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
+            Simpan Password Baru
+          </button>
+        </div>
+      </form>
 
       {/* Telegram Connection Section */}
       <div className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs space-y-4 sm:p-6">
