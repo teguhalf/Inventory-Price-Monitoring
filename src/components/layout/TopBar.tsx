@@ -16,6 +16,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme, type ThemeMode } from '../../context/ThemeContext';
 import { LogoutConfirmModal } from '../common/LogoutConfirmModal';
 import { UserAvatar } from '../common/UserAvatar';
+import { supabase } from '../../services/supabase';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -53,6 +54,9 @@ export function TopBar() {
 
   const displayEmail = profile?.email || user?.email;
   const displayName = profile?.full_name || 'Pengguna';
+  const avatarUrl = profile?.avatar_path
+    ? supabase.storage.from('profile-avatars').getPublicUrl(profile.avatar_path).data.publicUrl
+    : null;
 
   return (
     <>
@@ -82,7 +86,7 @@ export function TopBar() {
             className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 hover:bg-white/10 transition-colors"
             title="Lihat Profil"
           >
-            <UserAvatar email={displayEmail} name={displayName} size="sm" />
+            <UserAvatar email={displayEmail} name={displayName} avatarUrl={avatarUrl} size="sm" />
             <span className="hidden text-sm font-medium sm:block max-w-[160px] truncate">
               {displayName}
             </span>
@@ -126,7 +130,7 @@ export function TopBar() {
             {/* User Profile Info */}
             <div className="border-b border-slate-200 dark:border-slate-800 px-5 py-4">
               <div className="flex items-center gap-3">
-                <UserAvatar email={displayEmail} name={displayName} size="md" />
+                <UserAvatar email={displayEmail} name={displayName} avatarUrl={avatarUrl} size="md" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {displayName}
