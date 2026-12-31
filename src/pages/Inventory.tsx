@@ -27,6 +27,7 @@ import { ItemFormModal } from '../components/inventory/ItemFormModal';
 import { DeleteConfirmModal } from '../components/inventory/DeleteConfirmModal';
 import { ReactivateConfirmModal } from '../components/inventory/ReactivateConfirmModal';
 import { HardDeleteConfirmModal } from '../components/inventory/HardDeleteConfirmModal';
+import { Header } from '../components/layout/Header';
 
 type StatusFilter = 'active' | 'inactive';
 
@@ -118,15 +119,18 @@ export function Inventory() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
-            Data Barang Inventaris
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {statusFilter === 'active'
-              ? 'Daftar barang aktif perusahaan beserta harga terkini yang tercatat.'
-              : 'Daftar barang nonaktif. Admin dapat mengaktifkan kembali atau menghapus permanen.'}
-          </p>
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+          <div className="min-w-0">
+            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
+              Data Barang Inventaris
+            </h1>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {statusFilter === 'active'
+                ? 'Daftar barang aktif perusahaan beserta harga terkini yang tercatat.'
+                : 'Daftar barang nonaktif. Admin dapat mengaktifkan kembali atau menghapus permanen.'}
+            </p>
+          </div>
+          <Header />
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
