@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Header } from './Header';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Menu,
@@ -99,9 +98,6 @@ export function TopBar() {
               <img src="/owl.ico" alt="" className="h-8 w-8 object-contain sm:h-9 sm:w-9" />
               <span>RegoBarang</span>
             </NavLink>
-            <div className="w-28 min-w-0 shrink-0 sm:w-56 lg:w-72">
-              <Header />
-            </div>
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
