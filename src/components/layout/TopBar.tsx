@@ -160,10 +160,10 @@ export function TopBar() {
             </p>
             <p className="text-[11px] capitalize text-white/65 sm:text-xs">{wibDate}</p>
           </div>
-          <div className="flex min-h-8 min-w-0 items-center sm:max-w-[62%] sm:justify-end">
+          <div className="flex h-10 min-w-0 items-center overflow-hidden sm:max-w-[62%] sm:justify-end">
             <p
               key={currentQuote}
-              className="quote-fade-slide w-full text-xs leading-relaxed text-white/80 sm:text-right sm:text-sm"
+              className="quote-fade-slide line-clamp-2 w-full text-xs leading-relaxed text-white/80 sm:text-right sm:text-sm"
               aria-live="polite"
             >
               {currentQuote}
