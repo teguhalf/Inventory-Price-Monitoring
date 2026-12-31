@@ -21,7 +21,6 @@ import {
 import { supabase } from '../services/supabase';
 import { fetchPriceHistoryInRange } from '../services/priceHistoryService';
 import { useTheme } from '../context/ThemeContext';
-import { Header } from '../components/layout/Header';
 import type { PriceHistory } from '../types/database';
 import {
   calculatePriceChangePercent,
@@ -194,7 +193,6 @@ export function Dashboard() {
               Barang apa yang harganya berubah, seberapa besar, dan oleh siapa.
             </p>
           </div>
-          <Header />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
