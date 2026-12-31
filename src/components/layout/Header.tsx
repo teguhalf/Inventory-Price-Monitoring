@@ -70,10 +70,8 @@ export function Header() {
   if (!showSearch) return null;
 
   return (
-    <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-      <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
-      {/* Conditional Search: ONLY on Dashboard and Data Barang */}
-        <div ref={dropdownRef} className="relative w-full max-w-md">
+    <div ref={dropdownRef} className="relative w-full min-w-0 sm:w-64 lg:w-80">
+      {/* Search is rendered beside the page title on Dashboard and Data Barang */}
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input
             type="text"
@@ -160,8 +158,6 @@ export function Header() {
               )}
             </div>
           )}
-        </div>
-      </div>
-    </header>
+    </div>
   );
 }
