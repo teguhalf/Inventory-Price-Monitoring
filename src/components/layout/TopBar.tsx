@@ -74,9 +74,7 @@ export function TopBar() {
             </button>
 
             <NavLink to="/dashboard" className="flex items-center gap-2 font-display text-xl sm:text-2xl font-bold tracking-tight">
-              <span className="rounded-sm bg-tag px-1.5 py-0.5 text-sm sm:text-base font-extrabold text-tag-ink">
-                Rp
-              </span>
+              <img src="/owl.ico" alt="" className="h-8 w-8 object-contain sm:h-9 sm:w-9" />
               <span>RegoBarang</span>
             </NavLink>
           </div>
@@ -112,9 +110,7 @@ export function TopBar() {
             {/* Drawer Header */}
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-5 py-4 bg-tag-ink text-white">
               <span className="flex items-center gap-2 font-display text-xl font-bold">
-                <span className="rounded-sm bg-tag px-1.5 py-0.5 text-sm font-extrabold text-tag-ink">
-                  Rp
-                </span>
+                <img src="/owl.ico" alt="" className="h-7 w-7 object-contain" />
                 RegoBarang
               </span>
               <button
