@@ -16,8 +16,6 @@ import {
   UserPlus,
   Camera,
   LockKeyhole,
-  Eye,
-  EyeOff,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -69,8 +67,6 @@ export function Profile() {
   const [savingName, setSavingName] = useState(false);
   const [savingEmail, setSavingEmail] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [creatingUser, setCreatingUser] = useState(false);
   const [tgSub, setTgSub] = useState<TelegramSubscription | null>(null);
   const [tgLoading, setTgLoading] = useState(true);
@@ -265,26 +261,6 @@ export function Profile() {
     setSelectedAvatarFile(file);
   };
 
-  const handleSaveName = async (values: ProfileFormValues) => {
-    if (!user) return;
-    setSavingName(true);
-    try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ full_name: values.full_name })
-        .eq('id', user.id);
-
-      if (error) throw error;
-      await refreshProfile();
-      toast.success('Profil diperbarui', 'Nama lengkap Anda berhasil disimpan.');
-      setActiveModal(null);
-    } catch (err) {
-      toast.error('Gagal memperbarui profil', err instanceof Error ? err.message : 'Terjadi kesalahan.');
-    } finally {
-      setSavingName(false);
-    }
-  };
-
   const handleSaveProfile = async () => {
     if (!user) return;
     const validName = await nameForm.trigger();
@@ -316,28 +292,6 @@ export function Profile() {
     }
   };
 
-  const handleUpdateEmail = async (values: EmailFormValues) => {
-    if (!user) return;
-    if (values.email === (profile?.email || user.email)) {
-      toast.info('Email tidak berubah', 'Masukkan alamat email baru untuk mengubah email.');
-      return;
-    }
-    setSavingEmail(true);
-    try {
-      const { error } = await supabase.auth.updateUser({ email: values.email });
-      if (error) throw error;
-      setActiveModal(null);
-      toast.info(
-        'Konfirmasi Email Dikirim',
-        'Silakan periksa kotak masuk email baru Anda untuk mengonfirmasi perubahan email.'
-      );
-    } catch (err) {
-      toast.error('Gagal mengubah email', err instanceof Error ? err.message : 'Terjadi kesalahan.');
-    } finally {
-      setSavingEmail(false);
-    }
-  };
-
   const handleChangePassword = async (values: PasswordFormValues) => {
     if (!user?.email) return;
     setSavingPassword(true);
@@ -348,8 +302,6 @@ export function Profile() {
       if (error) throw error;
       passwordForm.reset({ old_password: '', password: '', confirm_password: '' });
       setActiveModal(null);
-      setShowPassword(false);
-      setShowConfirmPassword(false);
       toast.success('Password berhasil diubah', 'Gunakan password baru pada login berikutnya.');
     } catch (err) {
       toast.error('Gagal mengubah password', err instanceof Error ? err.message : 'Terjadi kesalahan.');
