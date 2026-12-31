@@ -4,6 +4,7 @@ export interface Profile {
   id: string;
   full_name: string | null;
   email: string | null;
+  avatar_path: string | null;
   role: UserRole;
   is_active: boolean;
   created_at: string;
