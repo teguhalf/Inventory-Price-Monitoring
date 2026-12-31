@@ -152,8 +152,8 @@ export function Dashboard() {
       .reverse();
 
     const comparisonData = [
-      { name: 'Kenaikan', total: increases, color: '#be123c' },
-      { name: 'Penurunan', total: decreases, color: '#047857' },
+      { name: 'Kenaikan', total: increases, color: '#047857' },
+      { name: 'Penurunan', total: decreases, color: '#be123c' },
     ];
 
     const categoryData = Array.from(categoryMap.entries())
@@ -276,8 +276,8 @@ export function Dashboard() {
             {[
               { label: 'Barang aktif', value: activeItemsCount, tone: '' },
               { label: 'Perubahan bulan ini', value: monthlyChangesCount, tone: '' },
-              { label: 'Harga naik', value: metrics.increases, tone: 'text-rose-700 dark:text-rose-400' },
-              { label: 'Harga turun', value: metrics.decreases, tone: 'text-emerald-700 dark:text-emerald-400' },
+              { label: 'Harga naik', value: metrics.increases, tone: 'text-emerald-700 dark:text-emerald-400' },
+              { label: 'Harga turun', value: metrics.decreases, tone: 'text-rose-700 dark:text-rose-400' },
               { label: 'Rata-rata perubahan', value: avgPctFormatted, tone: '' },
             ].map((m) => (
               <div
@@ -351,9 +351,9 @@ export function Dashboard() {
                               <span
                                 className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                   isUp
-                                    ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                                     : isDown
-                                      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                      ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
                                       : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                                 }`}
                               >
