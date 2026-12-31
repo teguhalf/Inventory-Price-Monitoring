@@ -67,7 +67,7 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
       item_name: '',
       category: '',
       specification: '',
-      unit: 'Unit',
+      unit: '',
       current_price: 0,
       change_note: '',
     },
@@ -118,7 +118,7 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
         item_name: '',
         category: '',
         specification: '',
-        unit: 'Unit',
+        unit: '',
         current_price: 0,
         change_note: '',
       });
@@ -371,7 +371,7 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
                 </label>
                 <input
                   type="text"
-                  placeholder="Laptop Lenovo ThinkPad"
+                  placeholder="Plastik"
                   {...register('item_name')}
                   className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 />
@@ -388,7 +388,7 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
                 </label>
                 <input
                   type="text"
-                  placeholder="Elektronik / Perlengkapan Kantor"
+                  placeholder="A/B/C"
                   {...register('category')}
                   className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 />
@@ -405,7 +405,7 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
                 </label>
                 <input
                   type="text"
-                  placeholder="Unit / Pcs / Box"
+                  placeholder="Kg / Ons / Kuintal"
                   {...register('unit')}
                   className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 />
@@ -419,11 +419,11 @@ export function ItemFormModal({ open, editingItem, onClose, onSaved }: ItemFormM
 
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Spesifikasi
+                Catatan
               </label>
               <textarea
                 rows={2}
-                placeholder="Core i7, RAM 16GB, SSD 512GB..."
+                placeholder="Tambahkan catatan tambahan terkait barang ini (opsional)"
                 {...register('specification')}
                 className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
