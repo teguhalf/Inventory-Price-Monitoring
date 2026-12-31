@@ -21,6 +21,7 @@ import {
 import { supabase } from '../services/supabase';
 import { fetchPriceHistoryInRange } from '../services/priceHistoryService';
 import { useTheme } from '../context/ThemeContext';
+import { Header } from '../components/layout/Header';
 import type { PriceHistory } from '../types/database';
 import {
   calculatePriceChangePercent,
@@ -186,11 +187,14 @@ export function Dashboard() {
     <div className="space-y-6">
       {/* Header + Period Filter */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100">Pergerakan harga</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Barang apa yang harganya berubah, seberapa besar, dan oleh siapa.
-          </p>
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+          <div className="min-w-0">
+            <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100">Pergerakan harga</h1>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              Barang apa yang harganya berubah, seberapa besar, dan oleh siapa.
+            </p>
+          </div>
+          <Header />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
