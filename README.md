@@ -44,11 +44,12 @@ npm run dev
    - `supabase/migrations/00001_initial_schema.sql`
    - `supabase/migrations/00002_storage.sql`
    - `supabase/migrations/00003_data_api_grants.sql` (hak akses tabel; tanpa ini semua query ditolak pada project Supabase baru)
+   - `supabase/migrations/00004_profile_avatars.sql` (kolom foto profil, bucket `profile-avatars`, dan kebijakan akses upload foto)
 3. Migrasi akan membuat:
    - Tabel `profiles`, `items`, `price_history`, `telegram_subscriptions`, `telegram_link_tokens`, `notification_outbox`, `notification_logs`.
    - Trigger otomatis pembuatan profil saat registrasi (`role = 'user'`), serta proteksi anti-eskalasi role.
    - Fungsi RPC atomik: `create_item_with_initial_history`, `update_item_with_price_change`, `soft_delete_item`, dan `claim_notification_outbox`.
-   - Storage private bucket `item-images` (maksimal 5 MB, format JPEG/PNG/WebP, upload/delete khusus Admin).
+   - Storage private bucket `item-images` (maksimal 5 MB, format JPEG/PNG/WebP, upload/delete khusus Admin), serta bucket publik `profile-avatars` (maksimal 5 MB; setiap pengguna hanya dapat mengelola foto profil miliknya sendiri).
 
 ---
 

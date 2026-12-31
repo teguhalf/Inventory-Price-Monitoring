@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Unlink,
   UserPlus,
+  Camera,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -57,6 +58,11 @@ export function Profile() {
   const [tgLoading, setTgLoading] = useState(true);
   const [linkingTg, setLinkingTg] = useState(false);
   const [deepLink, setDeepLink] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const avatarUrl = profile?.avatar_path
+    ? supabase.storage.from('profile-avatars').getPublicUrl(profile.avatar_path).data.publicUrl
+    : null;
 
   const nameForm = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -96,6 +102,51 @@ export function Profile() {
   useEffect(() => {
     loadTelegramStatus();
   }, [loadTelegramStatus]);
+
+  const handleAvatarUpload = async (file?: File) => {
+    if (!user || !file) return;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Format tidak didukung', 'Gunakan JPG, PNG, atau WebP.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Ukuran foto terlalu besar', 'Ukuran maksimal foto profil adalah 5 MB.');
+      return;
+    }
+
+    setUploadingAvatar(true);
+    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = `${user.id}/avatar-${Date.now()}.${extension}`;
+    const previousPath = profile?.avatar_path;
+
+    try {
+      const { error: uploadError } = await supabase.storage
+        .from('profile-avatars')
+        .upload(path, file, { upsert: true, contentType: file.type });
+      if (uploadError) throw uploadError;
+
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ avatar_path: path })
+        .eq('id', user.id);
+      if (updateError) {
+        await supabase.storage.from('profile-avatars').remove([path]);
+        throw updateError;
+      }
+
+      await refreshProfile();
+      if (previousPath && previousPath !== path) {
+        await supabase.storage.from('profile-avatars').remove([previousPath]);
+      }
+      toast.success('Foto profil diperbarui', 'Foto profil berhasil disimpan.');
+    } catch (err) {
+      toast.error('Gagal mengunggah foto', err instanceof Error ? err.message : 'Terjadi kesalahan.');
+    } finally {
+      setUploadingAvatar(false);
+      if (avatarInputRef.current) avatarInputRef.current.value = '';
+    }
+  };
 
   const handleSaveName = async (values: ProfileFormValues) => {
     if (!user) return;
@@ -211,11 +262,30 @@ export function Profile() {
       {/* Identity Overview Card */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-          <UserAvatar
-            email={profile?.email || user?.email}
-            name={profile?.full_name}
-            size="lg"
-          />
+          <div className="flex shrink-0 flex-col items-center gap-2">
+            <UserAvatar
+              email={profile?.email || user?.email}
+              name={profile?.full_name}
+              avatarUrl={avatarUrl}
+              size="lg"
+            />
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(event) => handleAvatarUpload(event.target.files?.[0])}
+            />
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              disabled={uploadingAvatar}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60"
+            >
+              {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
+              {uploadingAvatar ? 'Mengunggah...' : 'Ubah Foto'}
+            </button>
+          </div>
 
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
