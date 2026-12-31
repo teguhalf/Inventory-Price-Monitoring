@@ -36,6 +36,68 @@ export function TopBar() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [clockNow, setClockNow] = useState(() => new Date());
+  const [quoteIndex, setQuoteIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClockNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const carousel = window.setInterval(() => setQuoteIndex((index) => index + 1), 5500);
+    return () => window.clearInterval(carousel);
+  }, []);
+
+  const wibTime = new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).format(clockNow);
+  const wibDate = new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  }).format(clockNow);
+  const wibHour = Number(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    hourCycle: 'h23',
+  }).format(clockNow));
+
+  const motivationalQuotes =
+    wibHour >= 5 && wibHour < 11
+      ? [
+          'Awali hari dengan langkah kecil yang konsisten.',
+          'Fokus pada prioritas, lalu tuntaskan satu per satu.',
+          'Hari yang produktif dimulai dari keputusan untuk bergerak.',
+          'Kesempatan baru selalu hadir bersama pagi yang baru.',
+        ]
+      : wibHour >= 11 && wibHour < 15
+        ? [
+            'Tetap fokus, tetapi jangan lupa beri jeda untuk diri sendiri.',
+            'Satu langkah baik di tengah hari tetap membawa kemajuan.',
+            'Atur napas, segarkan pikiran, lalu lanjutkan pekerjaan.',
+            'Konsistensi lebih penting daripada terburu-buru.',
+          ]
+        : wibHour >= 15 && wibHour < 18
+          ? [
+              'Sedikit lagi, tuntaskan target hari ini dengan baik.',
+              'Rapikan prioritas dan selesaikan yang paling berarti.',
+              'Usaha yang konsisten hari ini menjadi hasil esok hari.',
+              'Jaga semangat sampai pekerjaan penting terselesaikan.',
+            ]
+          : [
+              'Terima kasih sudah berusaha hari ini. Kamu sudah melakukan yang terbaik.',
+              'Luangkan waktu untuk refleksi, lalu istirahat dengan tenang.',
+              'Tidak semua hal harus selesai hari ini. Pulihkan energi untuk esok.',
+              'Apresiasi setiap kemajuan kecil yang berhasil kamu capai.',
+            ];
+  const currentQuote = motivationalQuotes[quoteIndex % motivationalQuotes.length];
 
   // Close drawer on route change
   useEffect(() => {
@@ -89,6 +151,24 @@ export function TopBar() {
               {displayName}
             </span>
           </NavLink>
+        </div>
+
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 border-t border-white/10 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div className="min-w-0">
+            <p className="font-mono text-lg font-semibold tracking-wider tabular-nums sm:text-xl">
+              {wibTime} <span className="font-sans text-xs font-semibold tracking-normal text-white/70">WIB</span>
+            </p>
+            <p className="text-[11px] capitalize text-white/65 sm:text-xs">{wibDate}</p>
+          </div>
+          <div className="flex min-h-8 min-w-0 items-center sm:max-w-[62%] sm:justify-end">
+            <p
+              key={currentQuote}
+              className="quote-fade-slide w-full text-xs leading-relaxed text-white/80 sm:text-right sm:text-sm"
+              aria-live="polite"
+            >
+              {currentQuote}
+            </p>
+          </div>
         </div>
       </div>
 
