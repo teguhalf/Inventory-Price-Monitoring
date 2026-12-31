@@ -285,6 +285,37 @@ export function Profile() {
     }
   };
 
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    const validName = await nameForm.trigger();
+    const validEmail = await emailForm.trigger();
+    if (!validName || !validEmail) return;
+    const name = nameForm.getValues('full_name');
+    const email = emailForm.getValues('email');
+    try {
+      if (name !== (profile?.full_name || '')) {
+        setSavingName(true);
+        const { error } = await supabase.from('profiles').update({ full_name: name }).eq('id', user.id);
+        if (error) throw error;
+        await refreshProfile();
+      }
+      if (email !== (profile?.email || user.email)) {
+        setSavingEmail(true);
+        const { error } = await supabase.auth.updateUser({ email });
+        if (error) throw error;
+        toast.info('Konfirmasi Email Dikirim', 'Silakan periksa kotak masuk email baru Anda untuk mengonfirmasi perubahan email.');
+      } else {
+        toast.success('Profil diperbarui', 'Informasi profil berhasil disimpan.');
+      }
+      setActiveModal(null);
+    } catch (err) {
+      toast.error('Gagal memperbarui profil', err instanceof Error ? err.message : 'Terjadi kesalahan.');
+    } finally {
+      setSavingName(false);
+      setSavingEmail(false);
+    }
+  };
+
   const handleUpdateEmail = async (values: EmailFormValues) => {
     if (!user) return;
     if (values.email === (profile?.email || user.email)) {
@@ -617,10 +648,10 @@ export function Profile() {
         <div role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-6">
           <div className="mb-5 flex items-center justify-between gap-3"><div><h3 id="profile-modal-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">Update Profil</h3><p className="text-xs text-slate-500 dark:text-slate-400">Perbarui informasi dan foto akun Anda.</p></div><button type="button" onClick={() => setActiveModal(null)} className="rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Tutup</button></div>
           <div className="mb-5 flex items-center gap-4"><UserAvatar email={profile?.email || user?.email} name={profile?.full_name} avatarUrl={avatarUrl} size="lg" /><div><p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Foto Profil</p><p className="mb-2 text-xs text-slate-500 dark:text-slate-400">JPG, PNG, atau WebP (maks. 10 MB).</p><button type="button" onClick={() => avatarInputRef.current?.click()} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"><Camera className="h-4 w-4" /> Pilih Foto</button></div></div>
-          <form onSubmit={nameForm.handleSubmit(handleSaveName)} className="space-y-4">
+          <form onSubmit={(event) => { event.preventDefault(); void handleSaveProfile(); }} className="space-y-4">
             <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Lengkap</label><input type="text" {...nameForm.register('full_name')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{nameForm.formState.errors.full_name && <p className="mt-1 text-xs text-rose-600">{nameForm.formState.errors.full_name.message}</p>}</div>
             <div><label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Email Notifikasi</label><input type="email" {...emailForm.register('email')} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />{emailForm.formState.errors.email && <p className="mt-1 text-xs text-rose-600">{emailForm.formState.errors.email.message}</p>}<p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Perubahan email memerlukan konfirmasi melalui email baru.</p></div>
-            <div className="flex flex-col-reverse justify-end gap-2 pt-2 sm:flex-row"><button type="button" onClick={() => setActiveModal(null)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button><button type="submit" disabled={savingName || savingEmail} onClick={() => { if (nameForm.getValues('full_name') === profile?.full_name && emailForm.getValues('email') !== (profile?.email || user?.email)) emailForm.handleSubmit(handleUpdateEmail)(); }} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{savingName || savingEmail ? 'Menyimpan...' : 'Simpan Perubahan'}</button></div>
+            <div className="flex flex-col-reverse justify-end gap-2 pt-2 sm:flex-row"><button type="button" onClick={() => setActiveModal(null)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button><button type="submit" disabled={savingName || savingEmail} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{savingName || savingEmail ? 'Menyimpan...' : 'Simpan Perubahan'}</button></div>
           </form>
         </div>
       </div>}
