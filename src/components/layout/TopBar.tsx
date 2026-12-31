@@ -84,7 +84,7 @@ export function TopBar() {
     <>
       <div className="sticky top-0 z-30 bg-tag-ink text-white shadow-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 lg:px-8">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3 sm:flex-nowrap">
+          <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2">
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
@@ -95,11 +95,11 @@ export function TopBar() {
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
 
-            <NavLink to="/dashboard" className="flex items-center gap-2 font-display text-xl sm:text-2xl font-bold tracking-tight">
+            <NavLink to="/dashboard" className="flex shrink-0 items-center gap-1.5 font-display text-lg font-bold tracking-tight sm:gap-2 sm:text-2xl">
               <img src="/owl.ico" alt="" className="h-8 w-8 object-contain sm:h-9 sm:w-9" />
               <span>RegoBarang</span>
             </NavLink>
-            <div className="w-full min-w-0 pl-12 sm:w-56 sm:pl-0 lg:w-72">
+            <div className="w-28 min-w-0 shrink-0 sm:w-56 lg:w-72">
               <Header />
             </div>
           </div>
@@ -109,7 +109,7 @@ export function TopBar() {
               <p className="whitespace-nowrap font-mono text-sm font-semibold tracking-wide tabular-nums sm:text-base">
                 {wibTime} <span className="font-sans text-[10px] font-semibold tracking-normal text-white/70 sm:text-xs">WIB</span>
               </p>
-              <p className="hidden whitespace-nowrap text-[10px] capitalize text-white/65 sm:block">{wibDate}</p>
+              <p className="whitespace-nowrap text-[9px] capitalize text-white/65 sm:text-[10px]">{wibDate}</p>
             </div>
             <NavLink
             to="/profile"
